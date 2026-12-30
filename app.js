@@ -13,9 +13,10 @@ function el(tag, props = {}, ...kids) {
 const toast = (msg, ms = 4500) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); };
 
 /* ---------- Réglages ---------- */
-const DEF = { key: '', model: 'claude-opus-5-6', transport: 'pied', mode: 'libre', awake: true, auto: true, count: 20, voice: '', rate: 1, perso: [], wish: '', music: 'joyeuse', hero: 'chapeau', face: '', cost: 0, calls: 0 };
+const DEF = { key: '', model: 'claude-opus-5-6', transport: 'pied', mode: 'libre', awake: true, auto: true, count: 20, voice: '', rate: 1, perso: [], wish: '', music: 'aventure', hero: 'chapeau', face: '', cost: 0, calls: 0 };
 let cfg = { ...DEF };
 try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem('guideia') || '{}') }; } catch {}
+const knownMusic = () => { if (!MUSICS.some(([k]) => k === cfg.music)) cfg.music = DEF.music; }; knownMusic(); // anciens choix
 const saveCfg = () => { try { localStorage.setItem('guideia', JSON.stringify(cfg)); } catch {} };
 const MODELS = {
   'claude-opus-5-6': ['Opus 5.6, le plus complet', 4, 20],
@@ -486,7 +487,12 @@ function leaveTrip() { // retour à la carte de visite
   tripLayer.clearLayers(); poiLayer.addTo(map); routeLayer.addTo(map); trip ? drawTrack(trip.track) : trackLayer.clearLayers();
 }
 const stepKey = s => s.title + '@' + (s.lat == null ? '' : s.lat.toFixed(3) + ',' + s.lon.toFixed(3));
-let ownMusic = null; // morceau choisi, le temps de la session
+let ownMusic = null, tuneData = null; // morceau choisi, le temps de la session ; morceau de l'application
+async function theTune() {
+  if (cfg.music === 'perso') return ownMusic?.data || null; if (cfg.music !== 'aventure') return null;
+  if (!tuneData) { const f = await fetch('musique/aventure.mp3'); if (!f.ok) throw new Error('musique'); tuneData = await (await import('./video.js')).readMusic(await f.blob()); }
+  return tuneData;
+}
 async function openTrip(t) {
   if (trip?.id === t.id) t = trip; // visite en cours : ne pas écraser la trace avec une copie
   view = 'trip'; guide = null; setFollow(false);
@@ -547,7 +553,7 @@ async function openTrip(t) {
       try {
         try { lock = await navigator.wakeLock?.request('screen'); } catch {}
         const film = await tripFilm(t, shared, plan), { record } = await import('./video.js');
-        const blob = await record(film, audio, p => { if (!b.isConnected) mine.abort(); b.textContent = `Vidéo : ${Math.min(99, Math.round(p * 100))} % (annuler)`; }, mine.signal, cfg.music, cfg.music === 'perso' ? ownMusic.data : null);
+        const blob = await record(film, audio, p => { if (!b.isConnected) mine.abort(); b.textContent = `Vidéo : ${Math.min(99, Math.round(p * 100))} % (annuler)`; }, mine.signal, await theTune().catch(() => { toast('La musique n’a pas pu être chargée : je garde les bruitages.', 6000); return null; }));
         const ext = blob.type.includes('webm') ? 'webm' : 'mp4', name = t.title.replace(/[^\p{L}\p{N}]+/gu, '-') + (full && !same ? '-complet.' : '.') + ext, file = new File([blob], name, { type: blob.type }), u = URL.createObjectURL(blob);
         if (filmBox.url) URL.revokeObjectURL(filmBox.url); filmBox.url = u;
         if (film.mute) toast('La vidéo est prête, mais votre téléphone n’a pas pu y mettre le son.', 7000);
@@ -561,7 +567,8 @@ async function openTrip(t) {
     if (!tune.paused) return tune.pause();
     if (cfg.music === 'perso' && !ownMusic) return pickTune.click();
     const v = await import('./video.js'); if (tune.src) URL.revokeObjectURL(tune.src);
-    tune.src = URL.createObjectURL(v.wav(v.music(12, [['pop', 3], ['ding', 4]], cfg.music, cfg.music === 'perso' ? ownMusic.data : null))); tune.play().catch(() => toast('Touchez encore « Écouter ».'));
+    let data; try { data = await theTune(); } catch { return toast('La musique n’a pas pu être chargée. Vérifiez le réseau.'); }
+    tune.src = URL.createObjectURL(v.wav(v.music(20, [['pop', 3], ['ding', 4]], data))); tune.play().catch(() => toast('Touchez encore « Écouter ».'));
   } });
   tune.onplay = () => hear.textContent = 'Arrêter'; tune.onpause = () => hear.textContent = 'Écouter';
   const pickTune = el('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.aac,.wav', hidden: true, onchange: async () => {
@@ -755,7 +762,7 @@ function backupBox() {
       if (Array.isArray(d.settings.perso)) d.settings.perso = [...cfg.perso, ...d.settings.perso.filter(x => !cfg.perso.some(y => y.id === x.id))].slice(0, 12);
       if (!MODELS[d.settings.model]) delete d.settings.model;
       for (const k in DEF) if (k in d.settings && typeof d.settings[k] === typeof DEF[k] && Array.isArray(d.settings[k]) === Array.isArray(DEF[k])) cfg[k] = d.settings[k];
-      saveCfg(); segUi(); renderSettings(); toast(n ? `${many(n, 'visite')} de retour dans le carnet.` : 'Tout était déjà là.', 6000);
+      knownMusic(); saveCfg(); segUi(); renderSettings(); toast(n ? `${many(n, 'visite')} de retour dans le carnet.` : 'Tout était déjà là.', 6000);
     } catch (e) { toast(e.name === 'QuotaExceededError' ? 'Stockage du téléphone plein : tout n’a pas pu être repris.' : e.message || 'La sauvegarde n’a pas pu être reprise.', 7000); }
     load.disabled = false;
   } }), load = el('button', { type: 'button', textContent: 'Reprendre une sauvegarde', onclick: () => trip ? toast('Terminez d’abord la visite en cours.') : pick.click() });
