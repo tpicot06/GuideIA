@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.anthropic.com https://fr.wikipedia.org https://routing.openstreetmap.de https://tile.openstreetmap.org; img-src 'self' blob: data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; frame-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.anthropic.com https://fr.wikipedia.org https://routing.openstreetmap.de https://tile.openstreetmap.org https://overpass-api.de; img-src 'self' blob: data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; frame-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>GuideIA</title>
 <meta name="description" content="Votre guide touristique de poche, sur une carte.">
 <meta name="theme-color" content="#0d3b4f">
@@ -29,7 +29,7 @@
       <button data-v="pied">À pied</button><button data-v="voiture">En voiture</button>
     </div>
     <div class="seg" id="seg-mode" role="group" aria-label="Mode de visite">
-      <button data-v="libre">Libre</button><button data-v="circuit">Circuit</button>
+      <button data-v="libre">Libre</button><button data-v="circuit">Circuit</button><button data-v="rando">Rando</button>
     </div>
   </div>
   <div id="banner" role="status" hidden><span></span><button type="button">Écouter</button></div>

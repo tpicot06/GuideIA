@@ -82,7 +82,7 @@ export function nearby(pos, pois, done, transport) {
   for (const p of pois) {
     if (done.has(p.id)) continue;
     const d = dist(pos, p);
-    if (d <= reach && (!best || d < best.d)) best = { p, d };
+    if (d <= (p.reach || reach) && (!best || d < best.d)) best = { p, d };
   }
   return best?.p || null;
 }
@@ -137,7 +137,8 @@ export function groupNear(items, m) {
   return out;
 }
 // Journal d'une visite : lieux racontés et photos, dans l'ordre, chaque photo rattachée au lieu le plus proche
-export function journal(visits, photos) {
+// Rando : photos regroupées plus largement, étapes nommées par leur place sur le sentier
+export function journal(visits, photos, { near = 60, name = () => 'En chemin' } = {}) {
   const steps = [], loose = [];
   for (const v of visits) { // un lieu raconté deux fois ne fait qu'une étape
     const same = steps.find(s => s.title === v.title && dist(s, v) < 150);
@@ -146,9 +147,9 @@ export function journal(visits, photos) {
   for (const p of photos) {
     if (p.on) continue;
     const best = p.lat == null ? null : steps.map(s => [dist(s, p), s]).sort((a, b) => a[0] - b[0])[0];
-    if (best && best[0] < 150) best[1].photos.push(p); else loose.push(p);
+    if (best && best[0] < Math.max(150, near)) best[1].photos.push(p); else loose.push(p);
   }
-  for (const g of groupNear(loose, 60)) steps.push({ title: g.items.find(p => p.label)?.label || 'En chemin', lat: g.lat, lon: g.lon, t: g.items[0].id, text: '', photos: g.items });
+  for (const g of groupNear(loose, near)) steps.push({ title: g.items.find(p => p.label)?.label || name(g), lat: g.lat, lon: g.lon, t: g.items[0].id, text: '', photos: g.items });
   const lost = loose.filter(p => p.lat == null);
   if (lost.length) steps.push({ title: 'Sans position', t: lost[0].id, text: '', photos: lost });
   for (const p of photos.filter(p => p.on)) { // rattachées à la main : l'endroit choisi l'emporte sur la distance

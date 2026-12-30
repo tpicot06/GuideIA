@@ -70,4 +70,54 @@ const saved = pack({ cfg: { key: 'sk-secret', cost: 1, count: 20 }, trips: [{ id
 assert(!(await saved.text()).includes('sk-secret'), 'clé absente de la sauvegarde');
 const again = await unpack(saved); assert.equal(await again.photos[0].blob.text() + await again.photos[1].blob.text(), 'abcde'); assert.equal(again.trips[0].title, 'Été'); assert.deepEqual(again.settings, { count: 20 });
 await assert.rejects(unpack(saved.slice(0, saved.size - 1)), /incomplet/); await assert.rejects(unpack(new Blob(['bonjour'])), /pas une sauvegarde/);
+// ---------- Rando ----------
+const R = await import('./rando.js');
+const gpx = (pts, name = 'Lac &amp; col') => `<?xml version="1.0"?><gpx version="1.1"><metadata><name>AllTrails</name></metadata><wpt lat="1" lon="1"><name>non</name></wpt><trk><name><![CDATA[${name}]]></name><trkseg>${pts.map(([a, b, e, t]) => `<trkpt lat="${a}" lon='${b}'>${e == null ? '' : `<ele>${e}</ele>`}${t ? `<time>${new Date(t).toISOString()}</time>` : ''}</trkpt>`).join('\n')}</trkseg></trk></gpx>`;
+const KM = 1 / 111.195, T0 = Date.UTC(2026, 6, 14, 8); // un kilomètre vers le nord, en degrés
+{
+  const there = Array.from({ length: 51 }, (_, i) => [45 + i * KM / 10, 6, 1000 + i * 10 + (i % 2) * 3]), back = [...there, ...there.slice(0, -1).reverse()];
+  const g = R.parseGpx(gpx(back)); assert.equal(g.name, 'Lac & col'); const h = R.makeHike(g);
+  assert(Math.abs(h.len - 10000) < 15, 'longueur ' + h.len); assert(h.up >= 480 && h.up <= 560, 'dénivelé ' + h.up); assert.equal(h.top.ele, 1500); assert(h.line.length < 10, 'tracé allégé');
+  assert.equal(R.parseGpx('<gpx><rte><name>R</name><rtept lat="1" lon="2"/><rtept lat="1.1" lon="2"/></rte></gpx>').pts.length, 2);
+  assert.throws(() => R.parseGpx('<kml></kml>'), /GPX/); assert.throws(() => R.parseGpx('<gpx></gpx>'), /GPX/);
+  const at = km => ({ lat: 45 + km * KM, lon: 6.0002 }), L = (km, prev, dt) => Math.round(R.locate(h.line, at(km), prev, dt).m / 100) / 10;
+  assert.equal(L(0, 0), 0); assert.equal(L(3, 2900), 3); assert.equal(L(3, 5000), 7); assert.equal(L(0, 9000), 10); assert.equal(L(3, 2900, 6000), 7, 'longue absence : on est sur le retour');
+  // trois ouvertures seulement : le sentier relie, sommet compris
+  const f = R.fillTrack([[45, 6, T0, 0], [45 + 5 * KM, 6, T0 + 7200000, 1], [45 + KM, 6, T0 + 12000000, 1]], h.line);
+  let len = 0; f.forEach((p, i) => { if (i) { len += dist({ lat: f[i - 1][0], lon: f[i - 1][1] }, { lat: p[0], lon: p[1] }); assert(p[2] >= f[i - 1][2], 'heures croissantes'); } }); assert(Math.abs(len - 9000) < 30, 'trajet relié ' + len); assert(f.every(p => !p[3]));
+  const same = R.fillTrack([[45, 6, T0, 0], [45 + 4 * KM, 6, T0 + 4000000, 1], [45 + 4 * KM, 6, T0 + 7000000, 1]], h.line); assert(same.some(p => Math.abs(p[0] - 45 - 5 * KM) < 1e-4), 'même endroit au retour : le sommet a été atteint');
+  // loin du sentier : on n'invente rien
+  assert.equal(R.fillTrack([[45, 6, T0, 0], [45.02, 6.1, T0 + 3600000, 1]], h.line).length, 2); assert.deepEqual(R.fillTrack([], h.line), []);
+}
+{ // boucle prise à l'envers
+  const sq = []; for (const [a, b] of [[[0, 0], [2, 0]], [[2, 0], [2, 2]], [[2, 2], [0, 2]], [[0, 2], [0, 0]]]) for (let i = 0; i < 20; i++) sq.push([45 + (a[0] + (b[0] - a[0]) * i / 20) * KM, 6 + (a[1] + (b[1] - a[1]) * i / 20) * KM / Math.cos(Math.PI / 4), null]); sq.push([45, 6, null]);
+  const h = R.makeHike(R.parseGpx(gpx(sq))); assert.equal(h.top, null); assert(Math.abs(h.len - 8000) < 60, 'boucle ' + h.len);
+  const f = R.fillTrack([[45, 6, T0, 0], [45, 6 + KM / Math.cos(Math.PI / 4), T0 + 1200000, 1]], h.line); assert(f.length <= 3, 'à l’envers, pas de tour complet : ' + f.length);
+  const e = R.timeLine(h.line, [{ lat: 45, lon: 6 + KM / Math.cos(Math.PI / 4), t: T0 }, { lat: 45 + 2 * KM, lon: 6 + KM / Math.cos(Math.PI / 4), t: T0 + 4000000 }, { lat: 45 + KM, lon: 6, t: T0 + 7000000 }], T0);
+  assert(e.sure && e.track[1][1] > 6.01, 'sens déduit des photos');
+}
+{ // ancienne rando : heures de l'enregistrement, ou déduites des photos
+  const h = R.makeHike(R.parseGpx(gpx([[45, 6, 1, T0], [45 + KM, 6.001, 2, T0 + 900000], [45 + 2 * KM, 6, 3, T0 + 3600000]])));
+  const a = R.timeLine(h.line, [], 0); assert(a.sure); const w = R.whereAt(a.track, T0 + 450000); assert(Math.abs(w.lat - 45 - KM / 2) < 1e-4, 'photo sans GPS, placée par son heure'); assert.equal(R.whereAt(a.track, T0 + 9e6), null);
+  const bare = h.line.map(p => [p[0], p[1], p[2], p[3], null]), b = R.timeLine(bare, [{ lat: 45 + KM * 0.5, lon: 6.0005, t: T0 }, { lat: 45 + KM * 1.5, lon: 6.0005, t: T0 + 2000000 }], 0);
+  assert(b.sure && Math.abs(b.track[1][2] - T0 - 1000000) < 20000, 'heure déduite ' + (b.track[1][2] - T0)); assert.equal(R.timeLine(bare, [], T0).sure, false);
+  const st = R.hikeStops({ ...h, up: 200, top: { lat: 45 + 2 * KM, lon: 6, ele: 2143 } }, [{ id: 1, title: 'Lac Blanc', desc: '', lat: 45 + KM, lon: 6.003, score: 50 }, { id: 'osm-n1', title: 'Lac blanc', desc: 'Lac', lat: 45 + KM, lon: 6.0031, score: 40 }, { id: 3, title: 'Loin', desc: '', lat: 45 + KM, lon: 6.02, score: 99 }], 20);
+  assert.deepEqual(st.map(s => s.title), ['Lac Blanc', 'Point haut du circuit']); assert(st[0].reach > 150 && /^km 1,0/.test(st[0].why)); assert(/2 143 m/.test(st[1].desc));
+  assert.equal(nearby({ lat: 45 + KM, lon: 6.0008, acc: 10 }, st, new Set(), 'pied').id, 1, 'annoncé depuis le sentier');
+  const o = R.osmPois({ elements: [{ type: 'node', id: 5, lat: 1, lon: 2, tags: { name: 'Pic', natural: 'peak', ele: '2143' } }, { type: 'way', id: 6, center: { lat: 1, lon: 2 }, tags: { name: 'Refuge', tourism: 'alpine_hut' } }, { type: 'node', id: 7, lat: 1, lon: 1, tags: { natural: 'peak' } }] }); assert.deepEqual(o.map(p => p.id + p.desc), ['osm-n5Sommet, 2 143 m', 'osm-w6Refuge']);
+  assert.match(R.osmQuery(h.line), /around:350,45\.0000,6\.0000/);
+  assert.equal(journal([], [{ id: 1, lat: 45, lon: 6 }, { id: 2, lat: 45.001, lon: 6 }], { near: 200, name: () => 'Km 1' }).map(s => s.title + s.photos.length).join(), 'Km 12');
+}
+{ // EXIF, petit et gros boutien
+  for (const le of [true, false]) {
+    const v = new DataView(new ArrayBuffer(400)), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))), B = 12, u16 = (o, x) => v.setUint16(B + o, x, le), u32 = (o, x) => v.setUint32(B + o, x, le);
+    v.setUint16(0, 0xffd8); s(6, 'Exif\0\0'); s(B, le ? 'II' : 'MM'); u16(2, 42); u32(4, 8);
+    const ent = (o, tag, type, n, val) => { u16(o, tag); u16(o + 2, type); u32(o + 4, n); if (typeof val === 'string') s(B + o + 8, val); else u32(o + 8, val); };
+    u16(8, 2); ent(10, 0x8769, 4, 1, 50); ent(22, 0x8825, 4, 1, 90);
+    u16(50, 2); ent(52, 0x9003, 2, 20, 200); ent(64, 0x9011, 2, 7, 230); s(B + 200, '2025:07:14 10:30:00\0'); s(B + 230, '+02:00\0');
+    u16(90, 4); ent(92, 1, 2, 2, 'N\0'); ent(104, 2, 5, 3, 250); ent(116, 3, 2, 2, 'W\0'); ent(128, 4, 5, 3, 280); [[45, 1], [30, 1], [3600, 100]].forEach(([a, b], i) => { u32(250 + i * 8, a); u32(254 + i * 8, b); }); [[6, 1], [15, 1], [0, 1]].forEach(([a, b], i) => { u32(280 + i * 8, a); u32(284 + i * 8, b); });
+    const x = R.readExif(v.buffer); assert.equal(x.t, Date.UTC(2025, 6, 14, 8, 30)); assert(Math.abs(x.lat - 45.51) < 1e-9 && x.lon === -6.25, JSON.stringify(x));
+  }
+  assert.deepEqual(R.readExif(new ArrayBuffer(3)), { t: null, lat: null, lon: null }); assert.deepEqual(R.readExif(new TextEncoder().encode('Exif\0\0II*\0' + 'z'.repeat(40)).buffer), { t: null, lat: null, lon: null });
+}
 console.log('ok');
