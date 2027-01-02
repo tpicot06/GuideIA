@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.anthropic.com https://fr.wikipedia.org https://routing.openstreetmap.de; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>GuideIA Pro</title>
+<meta name="description" content="Le guide qui parle à la place du chauffeur, au bon endroit.">
+<meta name="theme-color" content="#0d3b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GuideIA Pro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="pro.css">
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<script src="../vendor/leaflet.js"></script>
+<script type="module" src="pro.js"></script>
+</body>
+</html>
