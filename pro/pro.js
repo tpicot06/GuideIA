@@ -37,8 +37,10 @@ const voice = {
   play() { if (!synth) return toast('La lecture vocale n’est pas disponible ici.'); this.on = true; this.next(++this.run); },
   pause() { this.run++; this.on = false; clearTimeout(this.dog); synth?.cancel(); },
   stop() { this.pause(); this.list = []; this.end = null; },
+  // part du récit déjà lue, de 0 à 1
+  get part() { const n = this.list.reduce((s, x) => s + x.length, 0); return n ? this.list.slice(0, this.i).reduce((s, x) => s + x.length, 0) / n : 0; },
   next(run) {
-    if (run !== this.run) return; clearTimeout(this.dog);
+    if (run !== this.run) return; clearTimeout(this.dog); drive && ring();
     if (this.i >= this.list.length) { this.on = false; const f = this.end; this.end = null; f?.(); return; }
     const u = this.u = new SpeechSynthesisUtterance(this.list[this.i]), v = synth.getVoices().find(v => v.voiceURI === S.voice); u.lang = v?.lang || 'fr-FR'; if (v) u.voice = v; u.rate = S.rate;
     const go = () => { if (run === this.run) { this.i++; this.next(run); } };
@@ -148,14 +150,24 @@ const jobBox = () => job && el('div', {}, el('p', { id: 'job', role: 'status', t
 let lock = null, wantLock = false;
 async function awake(v) { wantLock = v; if (!v) { lock?.release().catch(() => {}); lock = null; return; } if (lock || document.hidden) return; try { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => lock = null); } catch {} }
 
+// Le tracé du trajet, en petit dans un rond : chaque trajet a son image, même sans réseau
+function emblem(t) {
+  const s = (tag, o) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in o) e.setAttribute(k, o[k]); return e; }, svg = s('svg', { viewBox: '0 0 100 100', class: 'emblem', 'aria-hidden': 'true' });
+  if (!t.line) return svg;
+  const k = Math.cos(t.line[0][0] * Math.PI / 180), pts = t.line.map(p => [p[1] * k, -p[0]]), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), lo = a => a.reduce((m, v) => Math.min(m, v)), hi = a => a.reduce((m, v) => Math.max(m, v));
+  const x0 = lo(xs), x1 = hi(xs), y0 = lo(ys), y1 = hi(ys), z = 64 / Math.max(x1 - x0, y1 - y0, 1e-6), at = ([x, y]) => [50 + (x - (x0 + x1) / 2) * z, 50 + (y - (y0 + y1) / 2) * z];
+  const [a, b] = [at(pts[0]), at(pts.at(-1))];
+  svg.append(s('polyline', { points: pts.map(p => at(p).map(v => v.toFixed(1)).join()).join(' ') }), s('circle', { cx: a[0], cy: a[1], r: 4 }), s('circle', { cx: b[0], cy: b[1], r: 5.5, class: 'end' })); return svg;
+}
+
 /* ---------- Accueil ---------- */
 function home() {
   voice.stop(); document.body.className = ''; if (location.hash) history.replaceState(null, '', location.pathname);
   const was = load('gpro-drive', null), on = was && Date.now() - was.at < 12 * 3600e3 && trips.find(t => t.id === was.id);
   const many = n => `${n} récit${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''}`;
-  show('home', el('h1', { textContent: 'GuideIA Pro' }), el('p', { textContent: 'Le guide parle à votre place, au bon endroit de la route.' }),
+  show('home', el('img', { className: 'hero', src: 'soir.svg', alt: '' }), el('h1', { textContent: 'GuideIA Pro' }), el('p', { textContent: 'Le guide parle à votre place, au bon endroit de la route.' }),
     on && btn('Reprendre « ' + on.name + ' »', () => startDrive(on, false, was), { className: 'main' }),
-    trips.length ? el('ul', { className: 'list' }, trips.map(t => el('li', {}, item(() => openTrip(t), t.name || 'Trajet sans nom', many(ready(t)) + (t.line ? `, ${fmtDist(lineLen(t.line))}` : ''))))) : el('p', { textContent: 'Aucun trajet pour le moment. Ouvrez l’exemple, le lien qu’on vous a envoyé, ou préparez le vôtre.' }),
+    trips.length ? el('ul', { className: 'list' }, trips.map(t => el('li', { className: 'trip' }, emblem(t), item(() => openTrip(t), t.name || 'Trajet sans nom', many(ready(t)) + (t.line ? `, ${fmtDist(lineLen(t.line))}` : ''))))) : el('p', { textContent: 'Aucun trajet pour le moment. Ouvrez l’exemple, le lien qu’on vous a envoyé, ou préparez le vôtre.' }),
     btn('Préparer un trajet', () => { const t = { app: 'guideia-pro', id: uid(), name: '', date: Date.now(), dur: 0, stops: [], line: null, points: [] }; edit(t); }, { className: on ? '' : 'main', id: 'new' }),
     el('div', { className: 'row' }, !trips.some(t => t.id === 'alpilles') && btn('Voir l’exemple : les Alpilles', () => example('alpilles'), { id: 'demo' }), btn('Ouvrir un fichier', () => $('file').click()), btn('Réglages', settings, { id: 'set' })),
     el('input', { type: 'file', id: 'file', hidden: true, accept: '.json,application/json', onchange: async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { let d; try { d = JSON.parse(await f.text()); } catch {} receive(cleanTrip(d)); } catch (err) { toast(err.message); } } }));
@@ -168,8 +180,8 @@ async function example(name) {
 /* ---------- Carte ---------- */
 function drawMap(box, t, points, onPoint, opts = {}) {
   const m = L.map(box, { attributionControl: false, ...opts }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m);
-  const line = L.polyline(t.line.map(p => [p[0], p[1]]), { color: '#c8401a', weight: 5 }).addTo(m); m.fitBounds(line.getBounds(), { padding: [28, 28] });
-  for (const s of t.stops) L.circleMarker([s.lat, s.lon], { radius: 7, color: '#0d3b4f', weight: 3, fillColor: '#fff', fillOpacity: 1 }).bindTooltip(el('span', { textContent: s.title })).addTo(m);
+  const line = L.polyline(t.line.map(p => [p[0], p[1]]), { color: '#f6a585', weight: 5 }).addTo(m); m.fitBounds(line.getBounds(), { padding: [28, 28] });
+  for (const s of t.stops) L.circleMarker([s.lat, s.lon], { radius: 7, color: '#f6a585', weight: 3, fillColor: '#0f2221', fillOpacity: 1 }).bindTooltip(el('span', { textContent: s.title })).addTo(m);
   points.forEach((p, i) => { const k = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', html: `<div class="pin">${i + 1}</div>`, iconSize: [28, 28] }), title: p.title }).addTo(m); if (opts.onMove) { k.dragging.enable(); k.on('dragend', () => { const q = k.getLatLng(); opts.onMove(p, { lat: q.lat, lon: q.lng }); }); } onPoint ? k.on('click', () => onPoint(p)) : k.bindTooltip(el('span', { textContent: p.title })); });
   return m;
 }
@@ -179,8 +191,9 @@ const osm = () => el('a', { href: 'https://www.openstreetmap.org/copyright', tar
 async function openTrip(t) {
   voice.stop(); document.body.className = '';
   const heard = t.points.filter(p => p.text), n = heard.length, total = t.points.reduce((s, p) => s + minutes(p.text), 0);
-  show('trip:' + t.id, btn('‹ Mes trajets', home, { className: 'back' }), el('h1', { textContent: t.name || 'Trajet sans nom' }),
-    el('p', { textContent: `${t.stops.map(s => s.title).join(', puis ')}.${t.line ? ` ${fmtDist(lineLen(t.line))}, environ ${fmtDur(t.dur)}.` : ''}` }),
+  show('trip:' + t.id, btn('‹ Mes trajets', home, { className: 'back' }), el('div', { className: 'head' }, emblem(t), el('h1', { textContent: t.name || 'Trajet sans nom' })),
+    el('p', { textContent: `${t.stops.map(s => s.title).join(', puis ')}.` }),
+    t.line && el('div', { className: 'facts' }, [[fmtDist(lineLen(t.line)), 'de route'], [fmtDur(t.dur), 'environ'], [n, n > 1 ? 'récits' : 'récit']].map(([v, l]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: l })))),
     !t.line && el('p', { role: 'status', id: 'routing', textContent: 'Je calcule la route…' }),
     btn('Démarrer le trajet', () => startDrive(t), { className: 'main', id: 'go', disabled: !n || !t.line }),
     btn('Essayer sans rouler', () => startDrive(t, true), { id: 'sim', disabled: !n || !t.line }),
@@ -249,7 +262,7 @@ function edit(t) {
     map = drawMap('map', t, t.points, p => story(t, p), { onMove: (p, pos) => { p.m = Math.round(nearest(t.line, pos, p.m).m); p.start = 'placé à la main'; placePoints(t.points, t.line); save(); edit(t); toast(`« ${p.title} » part maintenant au km ${(p.m / 1000).toFixed(1).replace('.', ',')}.`); } });
     const here = map; limits(t).then(all => {
       if (map !== here) return; const cross = all.filter(b => b.m > 0); edges.hidden = !cross.length;
-      for (const b of cross) { const q = pointAt(t.line, b.m); L.circleMarker([q[0], q[1]], { radius: 6, color: '#fff', weight: 2, fillColor: '#6a3fb0', fillOpacity: 1 }).bindTooltip(el('span', { textContent: 'Entrée : ' + b.label })).addTo(map); }
+      for (const b of cross) { const q = pointAt(t.line, b.m); L.circleMarker([q[0], q[1]], { radius: 6, color: '#0f2221', weight: 2, fillColor: '#8fe0d0', fillOpacity: 1 }).bindTooltip(el('span', { textContent: 'Entrée : ' + b.label })).addTo(map); }
       edges.append(el('ul', { className: 'list' }, cross.map(b => el('li', { className: 'stop' }, el('span', {}, el('b', { textContent: b.label }), el('small', { textContent: ` km ${(b.m / 1000).toFixed(1).replace('.', ',')}` })), !t.points.some(p => Math.abs(p.m - b.m) < 1000) && btn('Ajouter un récit', () => add({ title: b.name, hint: `Présenter ${b.label} au moment où l’on y entre.`, m: b.m, min: 6, start: `entrée ${b.label}` }))))));
     }, e => { if (map === here) toast(e.message); });
     map.on('click', e => { const q = locate(t.line, { lat: e.latlng.lat, lon: e.latlng.lng }, 0); if (q.d > 40 * 2 ** (17 - map.getZoom())) return toast('Touchez plus près de la route.'); add({ title: 'Nouveau récit', hint: '', m: Math.round(q.m), min: 3, start: 'placé à la main' }); });
@@ -292,8 +305,8 @@ const GEO = { enableHighAccuracy: true, timeout: 20000, maximumAge: 2000 };
 function startDrive(t, sim = false, was = null) {
   voice.stop(); clearInterval(drive?.timer);
   const st = { m: was?.m || 0, t: null, done: new Set(was?.done || []), queue: [...(was?.cur ? [was.cur] : []), ...(was?.queue || [])] };
-  const d = drive = { t, sim, st, cur: null, held: false, box: el('div', { id: 'live', ariaLabel: 'Carte, position du car' }), off: 0, seen: 0, speed: null, err: '', clock: Date.now() };
-  document.body.className = 'drive'; awake(true); voice.denied = () => { d.held = true; paint(); };
+  const d = drive = { t, sim, st, cur: null, held: false, box: el('div', { id: 'live', ariaLabel: 'Carte, position du car' }), dial: el('div', { className: 'dial' }), off: 0, seen: 0, speed: null, err: '', clock: Date.now() };
+  d.dial.append(d.box); document.body.className = 'drive'; awake(true); voice.denied = () => { d.held = true; paint(); };
   const next = upcoming(st, t);
   if (sim) { st.m = Math.max(0, (next?.m || 0) - 4000); d.timer = setInterval(simulate, 500); } else { d.timer = setInterval(() => { if (Date.now() - d.seen > 15000) paint(); pump(); }, 5000); watch(); }
   d.hello = true; voice.say(sim ? 'Voici un essai, comme si vous rouliez.' : was ? 'Je reprends le trajet.' : 'Bienvenue à bord. Je vous parlerai le moment venu.', () => { d.hello = false; pump(); }); // un premier geste autorise la voix, et on vérifie la sono
@@ -319,8 +332,12 @@ function simulate() {
 function follow() {
   const d = drive; if (!d?.pos || !d.box?.isConnected || !L) return; const at = [d.pos.lat, d.pos.lon];
   if (!d.map) { d.map = drawMap(d.box, d.t, d.t.points.filter(p => p.text), null, { zoomControl: false, dragging: false, touchZoom: false, doubleClickZoom: false, scrollWheelZoom: false, keyboard: false, zoomAnimation: false }); d.car = L.marker(at, { icon: L.divIcon({ className: 'car', iconSize: [24, 24] }), zIndexOffset: 1000, interactive: false }).addTo(d.map); }
-  d.map.invalidateSize({ pan: false }); d.car.setLatLng(at); d.map.setView(at, 11, { animate: false });
+  const n = upcoming(d.st, d.t), gap = n ? dist(d.pos, n) : 1e9; // on se rapproche à mesure que le prochain récit arrive
+  d.past ||= L.polyline([], { color: '#6f6058', weight: 7, interactive: false }).addTo(d.map); d.past.setLatLngs([...d.t.line.filter(p => p[3] < d.st.m), pointAt(d.t.line, d.st.m)].map(p => [p[0], p[1]]));
+  d.map.invalidateSize({ pan: false }); d.car.setLatLng(at); d.map.setView(at, gap < 1800 ? 13 : gap < 3800 ? 12 : 11, { animate: false });
 }
+// L'anneau autour de la carte se remplit pendant le récit
+function ring() { const d = drive; d.dial.style.setProperty('--p', d.cur ? (voice.part * 100).toFixed(1) : 0); }
 function pump() {
   const d = drive; if (!d || d.cur || d.hello || d.held) return;
   const p = takeNext(d.st, d.t); if (p) tell(p);
@@ -335,12 +352,12 @@ function paint() {
   const sig = [d.cur?.id, d.held, d.hello, n?.id, rolling, d.over, state, n && fmtDist(Math.max(0, gap))].join('|'); if (d.sig === sig) return;
   const act = [d.cur?.id, d.held, rolling, d.over].join('|'); if (d.act === act && (app.querySelector('details[open]') || app.querySelector('[data-sure]'))) return; // on ne referme pas ce qu'il est en train d'utiliser
   d.sig = sig; d.act = act;
-  const big = d.cur || d.held ? btn(d.held ? 'Reprendre' : 'Pause', () => { d.held = !d.held; if (d.held) voice.pause(); else if (voice.list.length) voice.play(); else { d.hello = false; pump(); } paint(); }, { className: 'main big', id: 'pause' }) : null;
-  show('drive', el('p', { className: 'state', role: 'status', textContent: state }),
+  const big = d.cur || d.held ? btn('', () => { d.held = !d.held; if (d.held) voice.pause(); else if (voice.list.length) voice.play(); else { d.hello = false; pump(); } paint(); }, { className: 'main big', id: 'pause' }) : null;
+  big?.append(el('span', { className: d.held ? 'play' : 'bars', ariaHidden: 'true' }), d.held ? 'Reprendre' : 'Pause'); ring();
+  show('drive', el('p', { className: 'state', role: 'status', textContent: state }), L && d.dial,
     d.cur ? [el('p', { textContent: 'En ce moment' }), el('h1', { textContent: d.cur.title })]
       : n ? [el('p', { textContent: 'Prochain récit' }), el('h1', { textContent: n.title }), d.seen ? el('p', { className: 'far', textContent: fmtDist(Math.max(0, gap)) }) : null] : el('h1', { textContent: d.over || !n ? 'Tous les récits ont été lus.' : '' }),
-    d.box,
-    d.cur && n ? el('p', { className: 'state', textContent: `Ensuite : ${n.title}` }) : null,
+    d.cur && n ? el('p', { className: 'then' }, d.seen ? `Ensuite, dans ${fmtDist(Math.max(0, gap))}` : 'Ensuite', el('b', { textContent: n.title })) : null,
     big,
     rolling ? el('p', { className: 'src', textContent: 'Les autres boutons reviennent à l’arrêt.' }) : el('div', {}, el('div', { className: 'row' }, d.cur && btn('Passer ce récit', () => { voice.stop(); d.held = false; d.cur = null; remember(); paint(); pump(); }, { id: 'skip' }), btn(d.sim ? 'Quitter l’essai' : 'Terminer le trajet', e => d.sim || d.over ? quit() : sure(e.target, 'Confirmer la fin', quit), { id: 'quit' })),
       !d.sim && el('details', {}, el('summary', { textContent: 'Lancer un récit à la main' }), el('div', { className: 'row' }, d.t.points.filter(p => p.text).map(p => btn(p.title, () => tell(p)))))));

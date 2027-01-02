@@ -24,4 +24,5 @@ Version d'essai pour un chauffeur d'autocar, à l'adresse `…/GuideIA/pro/`. On
 - Si le car quitte le tracé, chaque récit part au plus près de son lieu, dans l'ordre du trajet, entre 4 et 12 km selon sa durée.
 - Le début d'une région ou d'un parc naturel vient de `pro/limites.json` (données OpenStreetMap et Overture Maps, licence ODbL, Europe de l'Ouest, fabriqué par `pro/outils/limites.py`). Une région sans limite officielle démarre à un lieu choisi par Claude. Le départ se déplace du doigt sur la carte.
 - La page doit rester à l'écran pendant la route. Après la première ouverture, un trajet déjà calculé fonctionne sans réseau.
+- Style « Route du soir » : toujours sombre. En route, le rond montre la carte qui se rapproche avant chaque récit, et son anneau se remplit pendant la lecture. Police Red Hat Display (licence OFL).
 - Fichiers : `pro.js` (écrans), `trajet.js` (fonctions pures, testées par `node pro/tests.mjs`), `sw.js` (cache séparé de celui de GuideIA).
