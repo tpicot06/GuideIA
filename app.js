@@ -1,4 +1,4 @@
-import { dist, fmtDist, fmtDur, toPois, buildCircuits, order, nearby, chunks, speakable, rankVoices, customCircuit, journal, frame, spread, turn, simplifyTrack, smoothPath, shorten, mercator, filmRoute, filmPlan } from './lib.js';
+import { dist, fmtDist, fmtDur, toPois, buildCircuits, order, nearby, chunks, speakable, rankVoices, customCircuit, journal, frame, spread, turn, simplifyTrack, smoothPath, shorten, mercator, filmRoute, filmPlan, unfinished } from './lib.js';
 import { parseGpx, makeHike, reverseLine, pointAt, locate, fillTrack, timeLine, whereAt, osmQuery, osmPois, hikeStops, fmtKm, readExif } from './rando.js';
 import { buildPage } from './souvenir.js';
 import { MUSICS } from './video.js';
@@ -189,7 +189,7 @@ function proximity() {
   if (!trip || !pos) return;
   const p = nearby(pos, circuit ? circuit.stops : pois, announced, cfg.transport); if (!p) return;
   const busy = guide && (guide.busy || voice.playing); if (busy) return; // on n'interrompt pas un récit
-  announced.add(p.id);
+  announced.add(p.id); saveTrip(true);
   if (circuit?.hike) nextStop(); else if (circuit) { const i = circuit.stops.findIndex(s => !announced.has(s.id)); step = i < 0 ? circuit.stops.length : i; }
   drawPois();
   if (cfg.auto && (view === 'home' || (view === 'guide' && !guide?.photo))) { openPoi(p, true); toast('Vous arrivez : ' + p.title); }
@@ -277,9 +277,10 @@ async function context(place, here) {
 }
 
 const storyKey = p => `${p.id}-${circuit?.hike ? 'rando' : cfg.transport}`;
-function logVisit(p, text) {
-  const v = trip.visits.find(v => p.id && v.id === p.id), at = p.on || p; // en rando, l'étape se note au bord du sentier
-  if (v) v.text = text; else trip.visits.push({ id: p.id, title: p.title, lat: at.lat, lon: at.lon, t: Date.now(), text });
+function logVisit(p, text, g) { // g : un « GO » n'a pas d'identifiant, son récit réécrit se reconnaît à l'écran ouvert
+  let v = trip.visits.find(v => p.id ? v.id === p.id : v === g?.visit); const at = p.on || p; // en rando, l'étape se note au bord du sentier
+  if (v) v.text = text; else trip.visits.push(v = { id: p.id, title: p.title, lat: at.lat, lon: at.lon, t: Date.now(), text });
+  if (g) g.visit = v;
   saveTrip(true);
 }
 function openPoi(p, start) { guide?.abort?.abort(); voice.stop(); guide = { place: p, text: '', key: storyKey(p) }; view = 'guide'; renderGuide(); if (!start) { setFollow(false); map.panTo([p.lat, p.lon]); } if (start) tell(); else get('guides', guide.key).then(g => { if (g && guide.key === g.id && !guide.text) { guide.text = g.text; voice.reset(); voice.list = chunks(g.text, true); voice.done = true; renderGuide(); if (trip?.hike && pos && dist(pos, p) < Math.max(p.reach || 0, 300)) logVisit(p, g.text); } }).catch(() => {}); }
@@ -307,7 +308,7 @@ async function tell(fresh) {
       if (g.key) put('guides', { id: g.key, text: t }).catch(() => {});
     }
     if (trip && guide === g) {
-      logVisit(g.place, g.text);
+      logVisit(g.place, g.text, g);
     }
   } catch (e) { if (!g.abort.signal.aborted) { g.error = navigator.onLine ? e.message : 'Pas de réseau. Réessayez dès que la connexion revient.'; voice.done = true; } }
   g.busy = false; if (guide === g && view === 'guide') renderGuide();
@@ -334,7 +335,10 @@ $('btn-visit').onclick = async () => {
 };
 function visitUi() { $('btn-visit').textContent = trip ? 'Terminer' : cfg.mode === 'rando' ? 'Démarrer la rando' : 'Démarrer la visite'; $('btn-visit').classList.toggle('live', !!trip); }
 let savedAt = 0;
-async function saveTrip(now) { if (!trip || (!now && Date.now() - savedAt < 10000)) return; savedAt = Date.now(); try { await put('trips', trip); } catch { toast('Stockage du téléphone plein : la trace ne peut pas être enregistrée.'); } }
+async function saveTrip(now) { if (!trip || (!now && Date.now() - savedAt < 10000)) return; savedAt = Date.now();
+  // de quoi reprendre après une coupure ; inutile une fois la visite terminée
+  if (trip.end) delete trip.resume; else if (!trip.hike) trip.resume = { center, circuit: circuit?.hike ? null : circuit, announced: [...announced], transport: cfg.transport };
+  try { await put('trips', trip); } catch { toast('Stockage du téléphone plein : la trace ne peut pas être enregistrée.'); } }
 function drawTrack(track) {
   trackLayer.clearLayers(); let seg = [];
   const flush = () => { if (seg.length > 1) L.polyline(seg, { color: '#e4572e', weight: 5, opacity: 0.85 }).addTo(trackLayer); };
@@ -351,10 +355,14 @@ for (const [id, k] of [['seg-transport', 'transport'], ['seg-mode', 'mode']]) $(
 function segUi() { for (const [id, k] of [['seg-transport', 'transport'], ['seg-mode', 'mode']]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === cfg[k]); }
 
 /* ---------- Circuits ---------- */
-async function pickCircuit(c) {
-  circuit = c; step = 0; announced = new Set(); c.stops = order(c.stops, pos && dist(pos, c.stops[0]) < 3000 ? pos : null); drawPois(); routeLayer.clearLayers(); setFollow(false);
+async function pickCircuit(c, again) { // again : reprise après une coupure, on garde l'ordre, les étapes vues et le suivi
+  circuit = c;
+  if (again) { const i = c.stops.findIndex(s => !announced.has(s.id)); step = i < 0 ? c.stops.length : i; }
+  else { step = 0; announced = new Set(); c.stops = order(c.stops, pos && dist(pos, c.stops[0]) < 3000 ? pos : null); setFollow(false); saveTrip(true); }
+  drawPois(); routeLayer.clearLayers();
   const line = L.polyline(c.stops.map(p => [p.lat, p.lon]), { color: '#0d3b4f', weight: 4, dashArray: '6 8' }).addTo(routeLayer);
-  map.fitBounds(line.getBounds(), { paddingTopLeft: [30, 150], paddingBottomRight: [30, 40] }); renderHome();
+  if (!again) map.fitBounds(line.getBounds(), { paddingTopLeft: [30, 150], paddingBottomRight: [30, 40] });
+  renderHome();
   const [srv, prof] = cfg.transport === 'pied' ? ['routed-foot', 'foot'] : ['routed-car', 'driving'];
   try {
     const r = await fetch(`https://routing.openstreetmap.de/${srv}/route/v1/${prof}/${c.stops.map(p => `${p.lon},${p.lat}`).join(';')}?overview=full&geometries=geojson`), d = await r.json();
@@ -490,11 +498,20 @@ async function endHike() {
   $('btn-visit').disabled = true; try { await Promise.race([getPos(), new Promise((ok, ko) => setTimeout(ko, 5000))]); } catch {} $('btn-visit').disabled = false;
   trip.track = fillTrack(trip.track, trip.hike.line);
 }
-// iPhone ferme les pages en arrière-plan : une rando commencée reprend toute seule à la réouverture
-async function resumeHike() {
-  const t = (await all('trips').catch(() => [])).filter(t => t.hike && !t.end && Date.now() - t.start < 864e5).sort((a, b) => b.id - a.id)[0]; if (!t || trip || view !== 'home') return;
+// iPhone ferme les pages en arrière-plan : une visite commencée reprend toute seule à la réouverture
+async function resumeTrip() {
+  const t = unfinished(await all('trips').catch(() => []), Date.now()); if (!t || trip || view !== 'home') return;
+  if (!t.hike) return resumeVisit(t);
   trip = t; cfg.mode = 'rando'; cfg.transport = 'pied'; saveCfg(); segUi(); visitUi(); announced = new Set(t.visits.map(v => v.id).filter(Boolean)); lastTick = 1; // la première position suit une coupure
   await loadHikes(); openHike(hikes.find(h => h.id === t.hike.id && h.line[0][0] === t.hike.line[0][0] && h.line[1][0] === t.hike.line[1][0]) || t.hike); setFollow(true); startWatch(); toast('Je reprends votre rando.');
+}
+
+function resumeVisit(t) {
+  const r = t.resume || {}; trip = t; cfg.transport = r.transport || t.by; cfg.mode = r.circuit ? 'circuit' : cfg.mode === 'rando' ? 'libre' : cfg.mode; saveCfg(); segUi(); visitUi();
+  announced = new Set(r.announced || t.visits.map(v => v.id).filter(Boolean)); lastTick = 1; drawTrack(t.track); // la première position suit une coupure
+  if (r.center) loadArea(r.center, { fit: false }); if (r.circuit) pickCircuit(r.circuit, true);
+  const last = t.track.at(-1); if (last) map.setView([last[0], last[1]], cfg.transport === 'pied' ? 16 : 12);
+  setFollow(true); startWatch(); keepAwake(); toast('Je reprends votre visite.');
 }
 
 /* Photos d'une rando : placées par leur position, sinon par leur heure de prise de vue */
@@ -958,7 +975,7 @@ function renderSettings() {
 }
 
 /* ---------- Démarrage ---------- */
-segUi(); visitUi(); renderHome(); resumeHike();
+segUi(); visitUi(); renderHome(); resumeTrip();
 window.speechSynthesis?.getVoices();
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { // la liste peut arriver après l'ouverture des réglages
   const s = $('voice'); if (!s) return;

@@ -1,4 +1,4 @@
-// Coquille : réseau d'abord (les mises à jour arrivent), cache si hors ligne.
+// Coquille : réseau d'abord (les mises à jour arrivent), cache si hors ligne ou si le réseau tarde.
 // Tuiles déjà vues : cache d'abord, plafonné.
 const SHELL = 'guideia-shell-1', TILES = 'guideia-tiles-1', MAX_TILES = 800;
 const FILES = ['./', 'app.js', 'lib.js', 'rando.js', 'souvenir.js', 'film.js', 'video.js', 'backup.js', 'musique/aventure.mp3', 'vendor/mp4-muxer.js', 'vendor/aac.worker.js', 'vendor/patrick-hand.woff2', 'style.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/anthropic.js', 'icon-180.png', 'manifest.webmanifest'];
@@ -18,17 +18,16 @@ async function tile(req) {
   }
   return r;
 }
+// Réseau trop lent : au premier fichier qui tarde, on ouvre la copie locale, et les suivants n'attendent plus
+const PATIENCE = 2500, PAUSE = 30000; let slowUntil = 0;
 async function shell(req) {
-  const c = await caches.open(SHELL);
-  try {
-    const r = await fetch(req);
-    if (r.ok) await c.put(req, r.clone());
-    return r;
-  } catch (err) {
-    const hit = await c.match(req, { ignoreSearch: true });
-    if (hit) return hit;
-    throw err;
-  }
+  const c = await caches.open(SHELL), hit = await c.match(req, { ignoreSearch: true });
+  if (hit && Date.now() < slowUntil) return hit;
+  let late = false, timer;
+  const net = fetch(req).then(async r => { if (r.ok && !late) await c.put(req, r.clone()); return r; });
+  if (!hit) return net;
+  const wait = new Promise(ok => { timer = setTimeout(() => { late = true; slowUntil = Date.now() + PAUSE; ok(hit); }, PATIENCE); });
+  return Promise.race([net, wait]).catch(() => hit).finally(() => clearTimeout(timer));
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
