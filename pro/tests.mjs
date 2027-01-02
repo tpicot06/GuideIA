@@ -1,7 +1,7 @@
 // node pro/tests.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeLine, lineLen, placePoints, crowded, advance, takeNext, upcoming, readPlan, readStory, readSources, cleanTrip, toCode, fromCode, words, samples } from './trajet.js';
+import { makeLine, lineLen, placePoints, crowded, advance, takeNext, upcoming, steps, readPlan, readStory, readSources, cleanTrip, toCode, fromCode, words, samples } from './trajet.js';
 // Route droite vers l'est, 1 km tous les 0,0125° environ, puis retour par la même route
 const go = Array.from({ length: 101 }, (_, i) => [43.7, 5 + i * 0.01]), line = makeLine(go), L = lineLen(line), at = m => ({ lat: 43.7, lon: 5 + m / L });
 assert.equal(line.length, 2, 'une droite se résume à deux points'); assert(Math.abs(L - 80400) < 500);
@@ -20,6 +20,18 @@ const P = (id, m, o) => ({ id, title: id, hint: '', m, min: 2, text: 'un deux tr
 { // aller-retour : le récit du retour ne part pas à l'aller
   const r = makeLine([...go, ...go.slice(0, -1).reverse()]), t = { line: r, points: placePoints([P('aller', 20000), P('retour', 2 * L - 20000)], r) }, st = { m: 0, t: null, done: new Set(), queue: [] }, said = [];
   for (let m = 0, i = 0; m <= 2 * L; m += 1000, i++) { advance(st, t, at(m <= L ? m : 2 * L - m), i * 50e3); const p = takeNext(st, t); if (p) said.push(p.id); if (m < L) assert(!said.includes('retour')); }
+  assert.deepEqual(said, ['aller', 'retour']);
+}
+{ // autre route que le tracé : parallèle à 3 km, les récits partent au plus près, dans l'ordre
+  const t = { line, stops: [at(0), at(40000), at(L)], points: placePoints([P('a', 20000), P('b', 40000), P('loin', 60000, { lat: 0 })], line) }, st = { m: 0, t: null, done: new Set(), queue: [] }, said = [];
+  const run = (km, dlat) => { advance(st, t, { lat: 43.7 + dlat, lon: at(km * 1000).lon }, km * 50e3); const p = takeNext(st, t); if (p) said.push([p.id, km]); };
+  for (let k = 0; k < 10; k++) run(k, 0); for (let k = 10; k < 50; k++) run(k, 0.027); assert.deepEqual(said.map(x => x[0]), ['a', 'b']); assert(said.every(([id, k]) => Math.abs(k - (id === 'a' ? 20 : 40)) <= 2), JSON.stringify(said));
+  for (let k = 50; k < 65; k++) run(k, 0.09); assert.equal(said.length, 2, 'à 10 km d’un site, pas de récit'); for (let k = 65; k < 70; k++) run(k, 0); assert.equal(said.length, 2); assert(st.done.has('loin')); assert(st.m > 64000);
+  assert.deepEqual(steps(t).filter(x => x.point).map(x => x.point.id), ['a', 'b', 'loin']); assert.equal(steps(t).length, 6); assert(steps(t).every((x, i, s) => !i || x.m >= s[i - 1].m));
+}
+{ // aller-retour avec un détour à l'aller : le récit du retour attend le retour
+  const r = makeLine([...go, ...go.slice(0, -1).reverse()]), t = { line: r, points: placePoints([P('aller', 20000), P('retour', 2 * L - 20000)], r) }, st = { m: 0, t: null, done: new Set(), queue: [] }, said = [];
+  for (let m = 0, i = 0; m <= 2 * L; m += 1000, i++) { const x = at(m <= L ? m : 2 * L - m); if (m > 15000 && m < 26000) x.lat += 0.02; advance(st, t, x, i * 50e3); const p = takeNext(st, t); if (p) said.push(p.id); if (m < L) assert(!said.includes('retour')); }
   assert.deepEqual(said, ['aller', 'retour']);
 }
 assert.deepEqual([...crowded([P('a', 0, { text: 'mot '.repeat(1450) }), P('b', 5000), P('c', 40000)])], ['b']);
