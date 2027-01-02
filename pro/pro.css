@@ -1,37 +1,55 @@
-:root{--sea:#0d3b4f;--sky:#e6f1f4;--ink:#10252e;--mute:#526a74;--bg:#fff;--line:#d5e1e5;--coral:#c8401a;--on:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--sky:#17333e;--ink:#eaf3f6;--mute:#a4bac3;--bg:#0b1f28;--line:#24424e;--coral:#ff8a68;--on:#10252e;color-scheme:dark}}
+/* Route du soir : toujours sombre, lisible de jour comme de nuit, sans éblouir le chauffeur */
+@font-face{font-family:"Red Hat Display";src:url(../vendor/red-hat-display.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--sky:#1f3b38;--ink:#fdf1e8;--mute:#a9c0ba;--bg:#0f2221;--line:#2f4b47;--coral:#f6a585;--on:#1b1512;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:17px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
-main{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 40px)}
-h1{font-size:30px;line-height:1.1;margin:8px 0 12px;overflow-wrap:anywhere}h2{font-size:21px;line-height:1.2;margin:28px 0 10px}p{margin:0 0 12px}
+body{margin:0;font:500 17px/1.5 "Red Hat Display",-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+main{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+h1{font-size:31px;line-height:1.1;font-weight:800;margin:8px 0 12px;overflow-wrap:anywhere;text-wrap:balance}h2{font-size:22px;line-height:1.2;font-weight:800;margin:32px 0 10px}p{margin:0 0 12px}b{font-weight:700}
+a{color:var(--coral)}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:23px;background:var(--sky);cursor:pointer;touch-action:manipulation}
+button{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--sky);font-weight:600;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.5}
-.main{width:100%;min-height:56px;border-radius:28px;border:0;background:var(--coral);color:var(--on);font-weight:700;margin:6px 0}
-.back,.link{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline}
-:focus-visible{outline:3px solid #2a94d6;outline-offset:2px}
-input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:17px}
+.main{width:100%;min-height:64px;border-radius:32px;background:var(--coral);color:var(--on);font-size:19px;font-weight:800;margin:6px 0}
+.back,.link{background:none;padding:0;color:var(--mute);text-decoration:underline}p .link{min-height:0}.back{text-decoration:none}
+:focus-visible{outline:3px solid #8fe0d0;outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid #557670;border-radius:16px;background:#162e2c;font-size:17px}
 textarea{min-height:45vh;line-height:1.55;resize:vertical}textarea.short{min-height:84px}
-input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none}
-label{display:block;margin:14px 0 6px;font-weight:600}label.check{display:flex;gap:10px;align-items:center}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--coral)}
+label{display:block;margin:14px 0 6px;font-weight:700}label.check{display:flex;gap:10px;align-items:center}
 .src{color:var(--mute);font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .list{list-style:none;margin:0;padding:0}.list>li{padding:12px 0;border-top:1px solid var(--line)}
 .stop{display:flex;align-items:center;gap:8px}.stop span{flex:1}
-.item{display:block;width:100%;text-align:left;background:none;border:0;padding:0;border-radius:6px}
+.item{display:block;width:100%;text-align:left;background:none;padding:0;border-radius:6px;font-weight:500}
 .item b,.item small{display:block}small{color:var(--mute);font-size:15px}
-.warn{color:var(--coral);font-weight:600}
-#map{height:34vh;min-height:220px;border-radius:16px;margin:10px 0;z-index:0}
-.pin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sea);color:#fff;font:700 14px/1 system-ui;border:2px solid #fff}
-#toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);max-width:560px;margin:auto;padding:14px 18px;border-radius:16px;background:var(--ink);color:var(--bg)}
-/* En route : lisible d'un coup d'œil, de jour comme de nuit */
-body.drive{background:#071c26;color:#fff;--ink:#fff;--mute:#a9c3ce;--line:#2b4c5a;--sky:#12313f;--coral:#ff8a68;--on:#10252e;color-scheme:dark}
-.drive main{min-height:100dvh;display:flex;flex-direction:column}
-.drive h1{font-size:clamp(34px,9vw,54px)}.drive .far{font-size:clamp(44px,13vw,80px);font-weight:800;line-height:1;margin:0 0 8px}
-.drive .state{font-size:20px}.drive .big{min-height:110px;font-size:28px;border-radius:30px;margin-top:auto}
-@media(orientation:landscape) and (max-height:500px){.drive h1{font-size:30px}.drive .far{font-size:44px}.drive .big{min-height:76px}}
+.warn{color:var(--coral);font-weight:700}
+.hero{display:block;width:min(300px,78vw);aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:50%;margin:24px auto 36px;outline:9px solid var(--sky);outline-offset:8px}
+.emblem{width:64px;height:64px;flex:none;border-radius:50%;background:var(--sky);fill:none;stroke:var(--coral);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.emblem circle{fill:var(--ink);stroke:none}.emblem .end{fill:var(--coral)}
+.trip{display:flex;align-items:center;gap:16px}.trip .item{flex:1;min-height:64px}.trip b{font-size:19px;line-height:1.25}
+.head{display:flex;align-items:center;gap:18px;margin:12px 0 18px}.head .emblem{width:104px;height:104px;stroke-width:3}.head h1{margin:0}
+.facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin:0 0 18px}.facts b,.facts small{display:block}.facts b{font-size:26px;line-height:1.2;font-weight:800}
+#map{height:34vh;min-height:220px;border-radius:24px;margin:10px 0;z-index:0}
+/* Les tuiles claires d'OpenStreetMap passent en nuit */
+.leaflet-container{background:#18302e;font:inherit}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.7) brightness(1.05) contrast(.85)}
+.leaflet-bar a,.leaflet-bar a:hover{background:var(--sky);color:var(--ink);border-color:var(--line)}.leaflet-tooltip{background:var(--ink);color:#1b1512;border:0}
+.pin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--coral);color:var(--on);font:800 15px/1 "Red Hat Display",system-ui;border:2px solid var(--bg)}
+#toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);max-width:560px;margin:auto;padding:14px 18px;border-radius:20px;background:var(--ink);color:var(--on)}
 #app > button:not(.back):not(.link), #app > .row { margin-block: 8px; }
-#live{height:26vh;min-height:150px;border-radius:16px;margin:8px 0;z-index:0;pointer-events:none}#live:empty{display:none}
-.way li{display:flex;gap:10px;align-items:flex-start}.way .pin{flex:none}.way .halt{align-items:baseline;border-left:5px solid var(--coral);padding-left:10px}
-.car{background:#1769e0;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #1769e0}.list small{white-space:nowrap}
+.way>li{display:flex;gap:14px;align-items:flex-start;position:relative;border:0;padding:0 0 18px}.way .pin{flex:none;z-index:1}.way li:not(:last-child)::before{content:"";position:absolute;left:13px;top:14px;bottom:-6px;width:2px;background:#47625e}
+.way b{line-height:1.3}.way li:not(.halt) small{display:block}.way .row{margin-bottom:0}.way .halt{align-items:baseline;padding-left:42px}.way .halt::after{content:"";position:absolute;left:7px;top:6px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:3px solid var(--mute);background:var(--bg)}
+.list small{white-space:nowrap}
+.car{background:#3d8bff;border:4px solid #fff;border-radius:50%;box-shadow:0 2px 10px #0008}
+/* En route : un rond, un titre, un bouton */
+.drive main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
+.drive .state{font-size:17px;color:var(--mute);margin:0 0 10px}
+.dial{--p:0;width:min(80vw,38dvh,340px);aspect-ratio:1;flex:none;padding:9px;border-radius:50%;background:conic-gradient(var(--coral) calc(var(--p)*1%),#284642 0);margin-bottom:16px}
+#live{width:100%;height:100%;border-radius:50%;border:10px solid var(--bg);overflow:hidden;z-index:0;pointer-events:none;background:#18302e}
+.drive h1{font-size:clamp(30px,9vw,46px);line-height:1.05;margin:0 0 10px}.drive main>p{margin-bottom:6px;font-size:19px;color:var(--mute)}
+.drive main>.far{font-size:clamp(44px,13vw,72px);font-weight:800;line-height:1;color:var(--ink)}
+.drive .then b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+.drive #app>.big{width:150px;height:150px;flex:none;margin:auto 0 12px;border-radius:50%;padding:0;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.bars{width:38px;height:44px;border:solid var(--on);border-width:0 13px}.play{width:0;height:0;border:solid transparent;border-width:23px 0 23px 38px;border-left-color:var(--on);margin-left:8px}
+.drive .row{justify-content:center}
+@media(orientation:landscape) and (max-height:500px){.drive main{display:grid;grid-template-columns:auto 1fr;column-gap:28px;align-content:center;max-width:none;min-height:100dvh}.dial{grid-column:1;grid-row:1/span 9;width:min(78dvh,42vw);margin:0;align-self:center}.drive main>:not(.dial){grid-column:2;justify-self:center}.drive h1{font-size:28px}.drive main>.far{font-size:40px}.drive #app>.big{width:96px;height:96px;font-size:15px;gap:6px;margin:8px 0}.bars{width:28px;height:30px;border-width:0 10px}.play{border-width:16px 0 16px 27px}}
