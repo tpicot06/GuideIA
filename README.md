@@ -21,5 +21,6 @@ Version d'essai pour un chauffeur d'autocar, à l'adresse `…/GuideIA/pro/`. On
 - Le chauffeur n'a pas besoin de clé Claude. Elle sert seulement à préparer les récits.
 - Aucune destination n'est imposée. `pro/trajets/alpilles.json` est un exemple, ouvert aussi par `pro/#trajet=alpilles`.
 - « Essayer sans rouler » joue le trajet sur place, pour relire ou faire une démonstration.
+- Si le car quitte le tracé, chaque récit part au plus près de son lieu, dans l'ordre du trajet, entre 4 et 12 km selon sa durée.
 - La page doit rester à l'écran pendant la route. Après la première ouverture, un trajet déjà calculé fonctionne sans réseau.
 - Fichiers : `pro.js` (écrans), `trajet.js` (fonctions pures, testées par `node pro/tests.mjs`), `sw.js` (cache séparé de celui de GuideIA).

@@ -47,27 +47,44 @@ export function crowded(points, speed = 20) {
 }
 
 /* ---------- En route ---------- */
-// État : { m, t, done: Set, queue: [] }. Rend la distance au tracé, et met en file les récits atteints
+// Le chauffeur peut prendre une autre route que le tracé : les récits suivent alors les lieux, dans l'ordre du trajet.
+// Jusqu'où un récit garde son sens autour de son point : un site 4 km, une région 12 km
+export const radius = p => Math.max(4000, Math.min(12000, (p.text ? minutes(p.text) : p.min) * 2000));
+// État : { m, t, done: Set, queue: [] } + hors tracé : off, odo (mètres roulés), hi (dernier récit lancé), near (distance la plus courte à chaque point)
 export function advance(st, trip, pos, now) {
   const first = st.t == null, dt = first ? 0 : (now - st.t) / 1000, q = locate(trip.line, pos, st.m || 0, dt), on = q.d < 400;
-  const jump = q.m - (st.m || 0);
-  if (on && (first || jump <= 3000 + dt * 50)) { st.m = q.m; st.t = now; } // un saut impossible attend d'être confirmé
+  const jump = q.m - (st.m || 0), was = st.off;
+  if (on && (first || jump <= 3000 + dt * 50)) { st.m = q.m; st.t = now; st.hi = 0; st.off = false; } // un saut impossible attend d'être confirmé
   const fresh = on && st.t === now;
+  if (!on) { if (!st.off) { st.off = true; st.odo = 0; st.near = {}; } else if (st.pos) st.odo += dist(st.pos, pos); }
+  st.pos = pos;
   for (const p of trip.points) {
     if (st.done.has(p.id) || st.queue.includes(p.id) || !p.text) continue;
-    if (fresh ? st.m >= p.m && st.m <= p.m + REACH : !on && dist(pos, p) < 600) st.queue.push(p.id);
-    else if (fresh && st.m > p.m + REACH) st.done.add(p.id); // dépassé
+    if (fresh) {
+      if (st.m < p.m) continue;
+      if (st.m <= p.m + REACH || was && dist(pos, p) < radius(p)) st.queue.push(p.id); else st.done.add(p.id); // dépassé
+    } else if (!on) {
+      const at = Math.max(st.m || 0, st.hi || 0); if (!first && (p.m < at || p.m > at + 5000 + st.odo * 1.6)) continue; // pas le retour pendant l'aller
+      const d = dist(pos, p), min = st.near[p.id] = Math.min(st.near[p.id] ?? Infinity, d);
+      if (d < 600 || min < radius(p) && d > min + 300 && d < radius(p) + REACH) { st.queue.push(p.id); st.hi = Math.max(at, p.m); st.odo = 0; } // on vient de passer au plus près
+    }
   }
   return q.d;
 }
 export function takeNext(st, trip) {
   while (st.queue.length) {
     const p = trip.points.find(x => x.id === st.queue[0]); st.queue.shift(); if (!p) continue;
-    st.done.add(p.id); if ((st.m || 0) <= p.m + LATE) return p;
+    st.done.add(p.id); if (st.off && st.pos ? dist(st.pos, p) <= LATE : (st.m || 0) <= p.m + LATE) return p;
   }
   return null;
 }
-export const upcoming = (st, trip) => trip.points.find(p => p.text && !st.done.has(p.id) && p.m >= (st.m || 0) - 50) || null;
+export const upcoming = (st, trip) => trip.points.find(p => p.text && !st.done.has(p.id) && p.m >= Math.max(st.m || 0, st.off && st.hi || 0) - 50) || null;
+// Étapes et récits dans l'ordre de la route
+export function steps(trip) {
+  let prev = 0; const L = lineLen(trip.line), n = trip.stops.length - 1;
+  const stops = trip.stops.map((s, i) => ({ stop: s, m: prev = i === n ? L : i ? Math.max(prev, locate(trip.line, s, prev).m) : 0 }));
+  return [...stops.slice(0, 1), ...[...stops.slice(1, -1), ...trip.points.filter(p => p.text).map(p => ({ point: p, m: p.m }))].sort((a, b) => a.m - b.m), ...stops.slice(1).slice(-1)];
+}
 
 /* ---------- Réponses de Claude ---------- */
 export function readPlan(raw, len) {

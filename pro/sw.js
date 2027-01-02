@@ -1,5 +1,5 @@
 // Tout GuideIA Pro tient dans le cache : le trajet doit s'ouvrir sans réseau. Réseau d'abord, copie locale s'il tarde.
-const NAME = 'gpro-1', PATIENCE = 2500;
+const NAME = 'gpro-2', PATIENCE = 2500;
 const FILES = ['./', 'pro.js', 'pro.css', 'trajet.js', 'manifest.webmanifest', 'trajets/alpilles.json', '../lib.js', '../rando.js', '../vendor/leaflet.js', '../vendor/leaflet.css', '../vendor/anthropic.js', '../icon-180.png'];
 const ROOT = new URL('../', self.location).href;
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
