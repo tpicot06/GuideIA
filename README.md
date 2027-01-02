@@ -13,3 +13,13 @@ Guide touristique de poche sur une carte : mode libre ou circuit, à pied ou en 
 - `musique/aventure.mp3` : « Adventure - Adventure Music » de gr0za, https://pixabay.com/music/orchestral-adventure-adventure-music-596441/, sous Pixabay Content License (à ne pas redistribuer seul).
 
 Adresse : https://tpicot06.github.io/GuideIA/. Toute modification de la branche `main` met le site à jour.
+
+## GuideIA Pro (`pro/`)
+
+Version d'essai pour un chauffeur d'autocar, à l'adresse `…/GuideIA/pro/`. On prépare un trajet (étapes, endroits, récits écrits par Claude à partir de plusieurs sources, puis relus), on l'envoie au chauffeur par un lien ou un fichier, et les récits partent seuls au bon endroit de la route, avec la voix du téléphone.
+
+- Le chauffeur n'a pas besoin de clé Claude. Elle sert seulement à préparer les récits.
+- Aucune destination n'est imposée. `pro/trajets/alpilles.json` est un exemple, ouvert aussi par `pro/#trajet=alpilles`.
+- « Essayer sans rouler » joue le trajet sur place, pour relire ou faire une démonstration.
+- La page doit rester à l'écran pendant la route. Après la première ouverture, un trajet déjà calculé fonctionne sans réseau.
+- Fichiers : `pro.js` (écrans), `trajet.js` (fonctions pures, testées par `node pro/tests.mjs`), `sw.js` (cache séparé de celui de GuideIA).

@@ -1,0 +1,158 @@
+{
+ "app": "guideia-pro",
+ "id": "alpilles",
+ "name": "Exemple : les Alpilles depuis Nice",
+ "date": 1798848000000,
+ "dur": 0,
+ "stops": [
+  {
+   "title": "Nice",
+   "lat": 43.7102,
+   "lon": 7.262
+  },
+  {
+   "title": "Saint-Rémy-de-Provence",
+   "lat": 43.7883,
+   "lon": 4.8323
+  },
+  {
+   "title": "Les Baux-de-Provence",
+   "lat": 43.744,
+   "lon": 4.795
+  },
+  {
+   "title": "Fontvieille",
+   "lat": 43.728,
+   "lon": 4.713
+  }
+ ],
+ "line": null,
+ "points": [
+  {
+   "id": "victoire",
+   "title": "La montagne Sainte-Victoire",
+   "hint": "La montagne de Cézanne, ses dinosaures et son incendie.",
+   "lat": 43.49,
+   "lon": 5.62,
+   "m": null,
+   "min": 3,
+   "text": "Mesdames et messieurs, nous arrivons au pays d’une montagne que vous connaissez peut-être sans l’avoir jamais vue. Elle est accrochée dans les plus grands musées du monde. C’est la Sainte-Victoire, la montagne de Paul Cézanne.\n\nImaginez une longue vague de calcaire clair, de dix-huit kilomètres sur cinq. Son point le plus haut, le pic des Mouches, atteint mille onze mètres. Ce n’est pas un géant. Mais elle se dresse si brusquement au-dessus de la plaine qu’on la croit bien plus haute.\n\nCézanne est né juste à côté, à Aix-en-Provence. Cette montagne, il l’a peinte plus de quatre-vingts fois, à l’huile et à l’aquarelle. Toujours la même, et jamais pareille. Le matin, le soir, sous le ciel bleu ou avant l’orage. Au fil des années, il la simplifie. Les arbres deviennent des taches, les maisons deviennent des cubes, la roche se découpe en plans de couleur. Les jeunes peintres qui regarderont ces tableaux en tireront une façon toute nouvelle de peindre.\n\nL’un d’eux s’appelle Pablo Picasso. Il admirait tant Cézanne qu’il a fini par acheter un château au pied de la montagne, à Vauvenargues. On raconte qu’il a dit à son marchand : j’ai acheté la Sainte-Victoire. Le marchand, qui pense à un tableau de Cézanne, lui demande laquelle. Et Picasso répond : la vraie. Il repose aujourd’hui dans le parc de ce château.\n\nMais la montagne a eu des habitants bien plus anciens. Dans la terre rouge, à son pied, on a trouvé des œufs de dinosaures, en si grand nombre qu’une réserve géologique les protège. On ne s’y promène pas librement : il s’agit d’éviter que les curieux repartent avec un souvenir.\n\nIl y a aussi une blessure. À la fin du mois d’août 1989, un incendie a ravagé plus de cinq mille hectares. Ici, tout le monde se souvient de la montagne noire. Depuis, la végétation est revenue, doucement, entre les pierres. Et quand le vent souffle fort en été, l’accès aux massifs peut être fermé aux promeneurs.\n\nSur la crête, une grande croix de dix-neuf mètres, la croix de Provence, regarde tout le pays. Et nous, nous continuons vers l’ouest. Une autre montagne nous attend, plus petite encore, et tout aussi fière : les Alpilles.",
+   "sources": [
+    {
+     "title": "Montagne Sainte-Victoire, Provence-Alpes-Côte d’Azur Tourisme",
+     "url": "https://provence-alpes-cotedazur.com/decouvrir/espaces-naturels/montagne-sainte-victoire/"
+    },
+    {
+     "title": "Montagne Sainte-Victoire, Wikipédia",
+     "url": "https://fr.wikipedia.org/wiki/Montagne_Sainte-Victoire"
+    },
+    {
+     "title": "Château de Vauvenargues, Wikipédia en anglais",
+     "url": "https://en.wikipedia.org/wiki/Ch%C3%A2teau_of_Vauvenargues"
+    }
+   ],
+   "doubts": "La réplique de Picasso à son marchand est une anecdote souvent racontée, pas un fait établi.",
+   "ok": false
+  },
+  {
+   "id": "alpilles",
+   "title": "Bienvenue dans les Alpilles",
+   "hint": "L’entrée dans la région : paysage, huile d’olive, bergers, mistral.",
+   "lat": 43.7,
+   "lon": 5.09,
+   "m": null,
+   "min": 6,
+   "text": "Mesdames et messieurs, nous approchons des Alpilles. Je vous propose de faire connaissance avec elles avant d’y entrer.\n\nD’abord, leur nom. Les Alpilles, ce sont tout simplement les petites Alpes. Et c’est bien trouvé. Elles ont tout d’une grande chaîne de montagnes : des crêtes, des falaises, des aiguilles, des cols. Seulement, tout est en modèle réduit. Le massif mesure entre vingt-cinq et trente kilomètres de long, une dizaine de large, et son sommet, les Opies, ne dépasse pas quatre cent quatre-vingt-seize mètres. Une montagne que l’on traverse en un quart d’heure, mais qui vous dépayse complètement.\n\nCette roche blanche, c’est du calcaire. Il s’est formé au fond de la mer, il y a très longtemps. Puis les mêmes forces qui ont soulevé les Pyrénées et les Alpes l’ont plissé et redressé. Le vent et la pluie ont fait le reste : ils l’ont creusé, troué, sculpté. Selon l’heure, la pierre est blanche, grise, dorée ou presque rose.\n\nDepuis 2007, les Alpilles sont un parc naturel régional. Il rassemble seize communes et environ cinquante mille hectares. Ce n’est pas un parc sous cloche. Des gens y vivent, y cultivent, y élèvent des bêtes. L’idée est justement de faire tenir tout cela ensemble.\n\nDans le ciel, c’est un petit monde à part. On compte ici près de deux cent cinquante espèces d’oiseaux. Les vedettes habitent les falaises. Il y a l’aigle de Bonelli, l’un des rapaces les plus rares de France. Il y a le vautour percnoptère, un petit vautour blanc et noir au visage jaune, qui passe l’hiver en Afrique et revient au printemps. Et la nuit, c’est le grand-duc qui prend la relève, la plus grande de nos chouettes et de nos hiboux.\n\nRedescendons sur terre, et parlons de ce qui se mange. Autour du massif, vous verrez beaucoup d’oliviers. L’olivier, c’est un arbre patient. Il supporte la sécheresse, il supporte la pierre, il supporte presque tout, sauf les très grands froids. En février 1956, un gel terrible a tué des oliviers dans toute la Provence. Beaucoup de paysans ont coupé, d’autres ont arraché. Et certains ont attendu. De la souche, de jeunes pousses sont reparties.\n\nAujourd’hui, l’huile de la vallée des Baux-de-Provence a son appellation d’origine protégée, comme un grand vin. Et elle se goûte comme un grand vin. Dans les moulins, on vous parlera du fruité vert, celui des olives cueillies un peu avant leur pleine maturité, et du fruité noir, plus rond, celui des olives que l’on a laissées mûrir après la récolte. Un conseil : goûtez-la simplement, sur un morceau de pain.\n\nL’autre richesse, ce sont les moutons. On en élève ici depuis au moins deux mille cinq cents ans. Pendant des siècles, quand l’été grillait l’herbe de la plaine, les bergers partaient à pied avec leurs troupeaux vers les alpages. Le voyage durait des jours et des jours. C’est la transhumance. Aujourd’hui, les bêtes montent en camion. Mais chaque année, le lundi de Pentecôte, Saint-Rémy-de-Provence fait revivre ce départ. Des milliers de moutons envahissent les rues de la ville, avec les ânes, les chèvres et les chiens. Ce jour-là, mieux vaut ne pas être pressé.\n\nEt puis, il y a un habitant que vous ne verrez pas, mais que vous entendrez peut-être. C’est le mistral. Il descend la vallée du Rhône et souffle ici environ cent jours par an. Il est froid, il est sec, il rend un peu fou, dit-on. Mais c’est lui qui nettoie le ciel et donne cette lumière si nette que les peintres sont venus chercher. Regardez les haies de cyprès serrés le long des champs. Elles ne sont pas là pour faire joli. Ce sont des murs contre le vent.\n\nLes hommes se sont installés ici il y a bien longtemps. Les Romains ont tiré parti de l’eau du massif. Près de Fontvieille, à Barbegal, ils avaient construit un étonnant ensemble de moulins, alimenté par un aqueduc. L’eau descendait la pente d’une roue à l’autre, et l’on y produisait de la farine en grande quantité. Une véritable usine, il y a presque deux mille ans.\n\nGardez aussi une image en tête. Au pied sud des Alpilles, là où vous voyez aujourd’hui des champs, il y avait autrefois de grands marais. Leur assèchement a pris un nouvel élan dans les années 1830. Ce paysage si paisible, ce sont donc aussi des hommes qui l’ont fabriqué, avec des canaux, des pelles et beaucoup de patience.\n\nVoilà, mesdames et messieurs. De petites montagnes, de grands oiseaux, de l’huile, des moutons et du vent. Je vous laisse regarder le paysage. Je vous retrouve un peu plus loin, pour vous parler de Saint-Rémy, et d’un peintre qui y a passé une année entière.",
+   "sources": [
+    {
+     "title": "Alpilles, Wikipédia",
+     "url": "https://fr.wikipedia.org/wiki/Alpilles"
+    },
+    {
+     "title": "Parc naturel régional des Alpilles, Provence-Alpes-Côte d’Azur Tourisme",
+     "url": "https://provence-alpes-cotedazur.com/decouvrir/espaces-naturels/les-parcs-naturels-regionaux/alpilles/"
+    },
+    {
+     "title": "Les chemins de l’huile d’olive, Routard",
+     "url": "https://www.routard.com/fr/mag/actu/a/la-vallee-des-baux-de-provence-sur-les-chemins-de-l-huile-d-olive"
+    }
+   ],
+   "doubts": "Le nombre de jours de mistral et l’ancienneté de l’élevage varient selon les sources. Le gel de février 1956 n’a pas de source jointe.",
+   "ok": false
+  },
+  {
+   "id": "saint-remy",
+   "title": "Saint-Rémy, Van Gogh et Glanum",
+   "hint": "L’année de Van Gogh à Saint-Paul, Nostradamus et la ville antique.",
+   "lat": 43.803,
+   "lon": 4.93,
+   "m": null,
+   "min": 4,
+   "text": "Nous voici bientôt à Saint-Rémy-de-Provence. Une petite ville de platanes, de fontaines et de ruelles, où trois histoires très différentes se croisent.\n\nLa première commence le 8 mai 1889. Ce jour-là, un homme de trente-six ans se présente à l’asile de Saint-Paul, un ancien monastère à la sortie de la ville. Il s’appelle Vincent van Gogh. Quelques mois plus tôt, à Arles, il s’est mutilé l’oreille. Personne ne l’oblige à venir. C’est lui qui a demandé à être soigné.\n\nSon frère Theo a obtenu qu’on lui donne deux petites pièces : une chambre, et une autre pour peindre. Les fenêtres ont des barreaux. Pour tout traitement, ou presque, on lui fait prendre des bains, deux fois par semaine. Mais derrière les barreaux, il y a un champ de blé, des cyprès, et les Alpilles.\n\nAlors il peint. En une année, il réalise environ cent cinquante tableaux. Les iris du jardin. Les oliviers. Les cyprès, qu’il compare à des obélisques. Et un jour de juin, il peint le ciel tel qu’il l’a vu de sa fenêtre, avant l’aube. Il le fait de mémoire, en plein jour, et il ajoute un village en partie imaginé. C’est la Nuit étoilée. Aujourd’hui, le tableau est à New York, et des foules se pressent devant lui. À l’époque, presque personne n’en voulait. Van Gogh quitte Saint-Rémy en mai 1890. Il meurt deux mois plus tard.\n\nLa deuxième histoire est plus ancienne. C’est ici qu’est né, en 1503, un certain Michel de Nostredame. Vous le connaissez sous son nom latin : Nostradamus. Il était médecin, il a combattu la peste, et il publiait des almanachs. Puis il a écrit ces prophéties si obscures que, depuis bientôt cinq siècles, chacun y lit à peu près ce qu’il veut.\n\nLa troisième histoire est cachée au pied de la montagne. Pendant des siècles, on n’a vu là que deux monuments, un arc et un mausolée. On les appelait les Antiques, et Nostradamus en parlait déjà. Personne ne savait vraiment ce qu’il y avait autour. En 1921, on s’est mis à creuser. Et une ville entière est sortie de terre. C’est Glanum. Un peuple gaulois s’y était installé autour d’une source sacrée. Puis les Grecs de Marseille l’ont influencé, puis les Romains ont bâti un forum, des temples et des thermes. Vers l’an 260, les habitants sont partis. La terre descendue de la montagne a tout recouvert, et tout protégé.\n\nLe mausolée, lui, a plus de deux mille ans. Trois frères de la famille des Julii l’ont fait élever en l’honneur de leurs ancêtres. C’est l’un des mieux conservés du monde romain.\n\nUn peintre, un prophète et une ville perdue : pour une si petite ville, ce n’est pas si mal. Nous arrivons bientôt. Je vous souhaite une belle visite.",
+   "sources": [
+    {
+     "title": "Saint-Rémy-de-Provence, Wikipédia",
+     "url": "https://fr.wikipedia.org/wiki/Saint-R%C3%A9my-de-Provence"
+    },
+    {
+     "title": "Saint-Paul Asylum, Saint-Rémy (Van Gogh series), Wikipédia en anglais",
+     "url": "https://en.wikipedia.org/wiki/Saint-Paul_Asylum,_Saint-R%C3%A9my_(Van_Gogh_series)"
+    },
+    {
+     "title": "Glanum, Provence-Alpes-Côte d’Azur Tourisme",
+     "url": "https://provence-alpes-cotedazur.com/que-faire/culture-et-patrimoine/monuments/glanum/"
+    }
+   ],
+   "doubts": "Les historiens discutent encore du mal dont souffrait Van Gogh et du détail de ce qu’il s’est coupé, l’oreille entière ou une partie.",
+   "ok": false
+  },
+  {
+   "id": "baux",
+   "title": "Les Baux-de-Provence",
+   "hint": "Les seigneurs des Baux, la forteresse démantelée et la bauxite.",
+   "lat": 43.777,
+   "lon": 4.823,
+   "m": null,
+   "min": 4,
+   "text": "Notre route grimpe maintenant au milieu des rochers. En haut nous attend un village qui a fait trembler la Provence : Les Baux.\n\nAu Moyen Âge, les seigneurs des Baux tiennent soixante-dix-neuf places, des villes, des châteaux et des villages. Ils ne se prennent pas pour n’importe qui. Ils affirment descendre de Balthazar, l’un des trois Rois mages. Sur leur blason, ils mettent une étoile à seize branches, comme celle de Bethléem. Et leur devise, c’est : au hasard, Balthazar. Un programme, pour des gens qui passent leur vie à faire la guerre. Aux comtes de Provence, aux voisins, et parfois même à leur propre famille.\n\nLe plus terrible arrive à la fin du quatorzième siècle. Il s’appelle Raymond de Turenne. On le surnomme le fléau de Provence. Pendant une dizaine d’années, avec ses bandes armées, il pille et il rançonne le pays. Une légende assure qu’il forçait ses prisonniers à sauter dans le vide, du haut du rocher, et qu’il en riait. Légende ou pas, on comprend que ses voisins l’aient peu regretté.\n\nLa dernière princesse des Baux, Alix, meurt en 1426. La seigneurie passe à la Provence, puis au roi de France. Mais l’endroit garde l’esprit rebelle. Alors, au début des années 1630, sous Louis treize et Richelieu, on en finit. La forteresse est démantelée. Les ruines que l’on visite aujourd’hui, ce n’est pas seulement le travail du temps. C’est une punition.\n\nEn 1642, le roi donne Les Baux à la famille Grimaldi, celle de Monaco. Et le titre est resté : aujourd’hui encore, le prince de Monaco porte celui de marquis des Baux.\n\nLe village s’est ensuite endormi. Mais il a donné son nom à quelque chose que vous avez tous tenu dans vos mains. En 1821, un ingénieur, Pierre Berthier, étudie une roche rouge ramassée dans le coin. Il y découvre beaucoup d’alumine. On appellera cette roche la bauxite, la pierre des Baux. C’est le minerai de l’aluminium. Vos canettes, les avions, et une bonne partie de cet autocar lui doivent quelque chose.\n\nAujourd’hui, la commune compte moins de trois cents habitants, et une vingtaine seulement vivent dans le village d’en haut. Tout près, d’anciennes carrières de pierre servent d’écran géant. Ce sont les Carrières de Lumières, où les tableaux des grands peintres sont projetés sur les murs et sur le sol.\n\nQuand vous serez au village, montez jusqu’au bord du plateau si vous le pouvez. Et laissez votre regard filer vers le sud, du côté de la Camargue. Attention à la marche, les ruelles sont pavées et parfois glissantes. Et tenez bien votre chapeau : là-haut, le mistral est chez lui.",
+   "sources": [
+    {
+     "title": "Histoire du château, Château des Baux-de-Provence",
+     "url": "https://chateau-baux-provence.com/en/history-of-the-chateau/"
+    },
+    {
+     "title": "Histoire, office de tourisme des Baux-de-Provence",
+     "url": "https://www.lesbauxdeprovence.com/en/discover/history"
+    },
+    {
+     "title": "Les Baux-de-Provence, Wikipédia",
+     "url": "https://fr.wikipedia.org/wiki/Les_Baux-de-Provence"
+    }
+   ],
+   "doubts": "La date du démantèlement change selon les sources, 1631 ou 1632. La découverte de la bauxite est parfois datée de 1822. Les sauts forcés dans le vide relèvent de la légende et n’ont pas de source jointe.",
+   "ok": false
+  },
+  {
+   "id": "fontvieille",
+   "title": "Le moulin de Daudet",
+   "hint": "Alphonse Daudet et le moulin où il n’a jamais habité.",
+   "lat": 43.733,
+   "lon": 4.76,
+   "m": null,
+   "min": 2,
+   "text": "Pour finir, voici un petit secret de Provence. Nous allons vers Fontvieille, le village du moulin d’Alphonse Daudet.\n\nVous connaissez sans doute la chèvre de monsieur Seguin, qui se bat toute la nuit contre le loup. Ou la mule du pape, qui garde son coup de sabot pendant sept ans. Ces histoires viennent d’un livre paru en 1869, les Lettres de mon moulin. L’auteur nous raconte qu’il a acheté un vieux moulin abandonné, qu’il s’y est installé parmi les lapins, et qu’il nous écrit de là, la porte ouverte au soleil.\n\nC’est si bien raconté que tout le monde l’a cru. Seulement voilà : Daudet n’a jamais habité dans un moulin. Quand il venait à Fontvieille, il logeait chez des amis, au château de Montauban. Et ces pages pleines de soleil et de cigales, il les a écrites pour l’essentiel du côté de Paris.\n\nAlors, le moulin que l’on montre ici est-il un faux ? Pas tout à fait. C’est un vrai moulin à farine, bâti en 1814. On l’a restauré en 1935, en souvenir de l’écrivain. Daudet aimait se promener sur cette colline et écouter les histoires des gens du pays.\n\nIl n’a donc pas vécu dans le moulin. Mais le moulin, lui, vit encore grâce à Daudet. Et c’est peut-être la meilleure façon de quitter les Alpilles : avec une histoire un peu inventée, et pourtant très vraie. Merci de m’avoir écouté, mesdames et messieurs, et bonne fin de voyage.",
+   "sources": [
+    {
+     "title": "Le moulin de Daudet, Futura",
+     "url": "https://www.futura-sciences.com/planete/actualites/exploration-fontvieille-moulin-daudet-legende-ecrivain-na-jamais-vecu-123708/"
+    },
+    {
+     "title": "L’histoire du moulin de Daudet, Fréquence Sud",
+     "url": "https://www.frequence-sud.fr/m/artamp-85371-patrimoine__l_histoire_du_moulin_de_daudet_a_fontvieille_fontvieille"
+    }
+   ],
+   "doubts": "Si votre trajet continue après Fontvieille, retirez la dernière phrase.",
+   "ok": false
+  }
+ ]
+}
