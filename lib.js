@@ -86,6 +86,11 @@ export function nearby(pos, pois, done, transport) {
   }
   return best?.p || null;
 }
+// Visite à reprendre après une coupure : la plus récente non terminée. Une rando dure la journée ; une balade sans signe de vie depuis 6 h est oubliée
+export function unfinished(trips, now) {
+  const seen = t => Math.max(t.start, t.track.at(-1)?.[2] || 0, ...t.visits.map(v => v.t), ...t.photos);
+  return trips.filter(t => !t.end && (t.hike ? now - t.start < 864e5 : now - seen(t) < 216e5)).sort((a, b) => b.id - a.id)[0] || null;
+}
 // Phrases complètes d'un texte en cours d'écriture ; le reste attend la suite
 export function sentences(text, final) {
   const out = []; let from = 0;

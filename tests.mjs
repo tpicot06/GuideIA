@@ -1,6 +1,6 @@
 // node tests.mjs
 import assert from 'node:assert/strict';
-import { dist, toPois, order, pathLen, buildCircuits, nearby, sentences, chunks, speakable, rankVoices, customCircuit, journal, frame, spread, turn, mercator, simplifyTrack, smoothPath, shorten, filmRoute, filmPlan } from './lib.js';
+import { dist, toPois, order, pathLen, buildCircuits, nearby, sentences, chunks, speakable, rankVoices, customCircuit, journal, frame, spread, turn, mercator, simplifyTrack, smoothPath, shorten, filmRoute, filmPlan, unfinished } from './lib.js';
 const pg = (pageid, title, description, lat, lon, length = 9000) => ({ pageid, title, description, length, coordinates: [{ lat, lon }] });
 const pages = [
   pg(1, 'La Rochelle', 'ville et commune française du département de la Charente-Maritime', 46.16, -1.151, 200000),
@@ -119,5 +119,12 @@ const KM = 1 / 111.195, T0 = Date.UTC(2026, 6, 14, 8); // un kilomètre vers le 
     const x = R.readExif(v.buffer); assert.equal(x.t, Date.UTC(2025, 6, 14, 8, 30)); assert(Math.abs(x.lat - 45.51) < 1e-9 && x.lon === -6.25, JSON.stringify(x));
   }
   assert.deepEqual(R.readExif(new ArrayBuffer(3)), { t: null, lat: null, lon: null }); assert.deepEqual(R.readExif(new TextEncoder().encode('Exif\0\0II*\0' + 'z'.repeat(40)).buffer), { t: null, lat: null, lon: null });
+}
+{ // reprise d'une visite coupée
+  const H = 36e5, now = 100 * H, t = (id, o) => ({ id, start: now - 10 * H, track: [], visits: [], photos: [], ...o });
+  assert.equal(unfinished([], now), null); assert.equal(unfinished([t(1)], now), null); assert.equal(unfinished([t(1, { start: now - H, end: now })], now), null);
+  assert.equal(unfinished([t(1, { track: [[46, -1, now - H, 0]] })], now).id, 1); assert.equal(unfinished([t(1, { visits: [{ t: now - H }] })], now).id, 1); assert.equal(unfinished([t(1, { photos: [now - H] })], now).id, 1);
+  assert.equal(unfinished([t(1, { hike: {} })], now).id, 1); assert.equal(unfinished([t(1, { hike: {}, start: now - 25 * H })], now), null);
+  assert.equal(unfinished([t(1, { start: now - 2 * H }), t(2, { start: now - H })], now).id, 2);
 }
 console.log('ok');
