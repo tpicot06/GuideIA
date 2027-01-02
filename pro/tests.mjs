@@ -1,7 +1,7 @@
 // node pro/tests.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeLine, lineLen, placePoints, crowded, advance, takeNext, upcoming, steps, readPlan, readStory, readSources, cleanTrip, toCode, fromCode, words, samples } from './trajet.js';
+import { makeLine, lineLen, placePoints, crowded, advance, takeNext, upcoming, steps, borders, nearest, readPlan, readStory, readSources, cleanTrip, toCode, fromCode, words, samples } from './trajet.js';
 // Route droite vers l'est, 1 km tous les 0,0125° environ, puis retour par la même route
 const go = Array.from({ length: 101 }, (_, i) => [43.7, 5 + i * 0.01]), line = makeLine(go), L = lineLen(line), at = m => ({ lat: 43.7, lon: 5 + m / L });
 assert.equal(line.length, 2, 'une droite se résume à deux points'); assert(Math.abs(L - 80400) < 500);
@@ -37,6 +37,15 @@ const P = (id, m, o) => ({ id, title: id, hint: '', m, min: 2, text: 'un deux tr
 assert.deepEqual([...crowded([P('a', 0, { text: 'mot '.repeat(1450) }), P('b', 5000), P('c', 40000)])], ['b']);
 assert.equal(readPlan('pas du json', L), null); assert.equal(readPlan('{"points":[{"km":900,"title":"x"}]}', L), null);
 assert.deepEqual(readPlan('{"points":[{"km":9,"title":"B","minutes":50,"angle":""},{"km":2,"title":"A","minutes":3,"angle":"z"}]}', L).map(p => [p.title, p.m, p.min]), [['A', 2000, 3], ['B', 9000, 10]]);
+assert.deepEqual(readPlan('{"points":[{"repere":"Ligurie (Italie)","km":1,"title":"B","minutes":5},{"repere":"Col","km":1,"title":"A","minutes":3},{"repere":"Inconnu","km":4,"title":"C","minutes":3}]}', L, [{ label: 'Ligurie (Italie)', m: 29040, kind: 'région' }, { label: 'Col', m: 12000, kind: 'lieu' }]).map(p => [p.title, p.m, p.start]), [['C', 4000, 'endroit estimé par Claude'], ['A', 10000, '2 km avant Col'], ['B', 29040, 'entrée Ligurie (Italie)']]);
+{ // limites : deux pays, une région que la route frôle, un parc quitté puis retrouvé
+  const K = x => Math.round(x * 1e4), sq = (a, b, y0 = 43, y1 = 44) => [K(y0), K(a), K(y1 - y0), 0, 0, K(b - a), K(y0 - y1), 0], data = { pays: { FR: 'France', IT: 'Italie' }, zones: [['Est', 'IT', 'région', [sq(5.5, 7)]], ['Ouest', 'FR', 'région', [sq(4, 5.5)]], ['Frôlée', 'FR', 'région', [sq(5.2, 5.21)]], ['Parc', '', 'parc', [sq(5.6, 5.7), sq(5.8, 5.9)]], ['Loin', 'FR', 'région', [sq(5, 6, 48, 49)]]] };
+  const b = borders(line, data); assert.deepEqual(b.map(x => x.label), ['Ouest (France)', 'Est (Italie)', 'Parc']); assert(Math.abs(b[1].m - L / 2) <= 110 && Math.abs(b[2].m - L * 0.6) <= 110, JSON.stringify(b));
+  const r = makeLine([...go, ...go.slice(0, -1).reverse()]); assert(Math.abs(nearest(r, at(22000), 20000).m - 22000) < 5); assert(Math.abs(nearest(r, at(18000), 20000).m - 18000) < 5); assert(Math.abs(nearest(r, at(22000), 2 * L - 20000).m - (2 * L - 22000)) < 5);
+}
+{ // vraies données : frontière de Menton
+  const D = JSON.parse(readFileSync(new URL('limites.json', import.meta.url))), b = borders(makeLine([[43.7102, 7.262], [43.7844, 7.5], [43.7887, 7.5298], [43.80, 7.60], [43.83, 7.75]]), D); assert(b.some(x => x.label === 'Ligurie (Italie)' && x.from === "Provence-Alpes-Côte d'Azur"), JSON.stringify(b));
+}
 assert.deepEqual(readStory('Voici.\n<recit>**Bonjour**  à tous.</recit><doutes>Aucun</doutes>'), { text: 'Bonjour à tous.', doubts: '' }); assert.equal(readStory('rien'), null);
 assert.equal(readSources([{ citations: [{ url: 'https://a.fr/x', title: 'A' }, { url: 'https://a.fr/x' }, { url: 'javascript:1' }] }]).length, 1);
 { // exemple livré, et aller-retour par lien

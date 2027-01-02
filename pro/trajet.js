@@ -39,6 +39,8 @@ export function placePoints(points, line) {
   }
   return points.sort((a, b) => a.m - b.m);
 }
+// Kilomètre d'un point déplacé du doigt : sur un aller-retour, on reste sur le passage le plus proche de l'ancien
+export function nearest(line, pos, m) { const a = locate(line, pos, 0, Math.max(1201, m / 0.8)), b = locate(line, pos, 0), c = locate(line, pos, Math.max(0, m - 300)); return [a, b, c].reduce((x, y) => Math.abs(y.m - m) < Math.abs(x.m - m) ? y : x); }
 // Récits qui commenceraient avant la fin du précédent, à la vitesse moyenne du trajet
 export function crowded(points, speed = 20) {
   const bad = new Set(); let end = -1;
@@ -87,11 +89,13 @@ export function steps(trip) {
 }
 
 /* ---------- Réponses de Claude ---------- */
-export function readPlan(raw, len) {
+// anchors : [{ label, m, kind }], limites et lieux du trajet. Un récit ancré part du repère réel, pas du kilomètre estimé
+export const LEAD = 2000; // un lieu s'annonce un peu avant
+export function readPlan(raw, len, anchors = []) {
   let d; try { d = JSON.parse(raw); } catch { return null; }
   if (!Array.isArray(d?.points)) return null;
-  const pts = d.points.filter(p => p && Number.isFinite(p.km) && p.km >= 0 && p.km * 1000 <= len + 500 && typeof p.title === 'string' && p.title.trim())
-    .map(p => ({ id: uid(), title: p.title.trim().slice(0, 90), hint: String(p.angle || '').slice(0, 400), m: Math.round(Math.min(len, p.km * 1000)), min: Math.max(1, Math.min(10, Math.round(p.minutes) || 4)), text: '', sources: [], doubts: '', ok: false }));
+  const pts = d.points.map(p => { const a = typeof p?.repere === 'string' && anchors.find(a => a.label === p.repere.trim()); return a ? { ...p, km: Math.max(0, a.kind === 'lieu' ? a.m - LEAD : a.m) / 1000, start: a.kind === 'lieu' ? `2 km avant ${a.label}` : `entrée ${a.label}` } : p; }).filter(p => p && Number.isFinite(p.km) && p.km >= 0 && p.km * 1000 <= len + 500 && typeof p.title === 'string' && p.title.trim())
+    .map(p => ({ id: uid(), title: p.title.trim().slice(0, 90), hint: String(p.angle || '').slice(0, 400), m: Math.round(Math.min(len, p.km * 1000)), min: Math.max(1, Math.min(10, Math.round(p.minutes) || 4)), start: p.start || 'endroit estimé par Claude', text: '', sources: [], doubts: '', ok: false }));
   return pts.length ? pts.sort((a, b) => a.m - b.m) : null;
 }
 const tag = (t, k) => t.match(new RegExp(`<${k}>([\\s\\S]*?)</${k}>`, 'i'))?.[1].trim();
@@ -114,7 +118,7 @@ export function cleanTrip(d) {
   if (!d || d.app !== 'guideia-pro' || !Array.isArray(d.stops) || !Array.isArray(d.points)) throw new Error('Ce n’est pas un trajet GuideIA Pro, ou il est incomplet.');
   const stops = d.stops.filter(place).slice(0, 20).map(p => ({ title: str(p.title, 90), lat: p.lat, lon: p.lon }));
   const raw = Array.isArray(d.line) ? d.line.filter(p => Array.isArray(p) && place({ lat: p[0], lon: p[1] })) : [], line = raw.length > 1 ? makeLine(raw, 0) : null;
-  const points = d.points.filter(p => place(p) || (line && Number.isFinite(p?.m))).slice(0, 40).map((p, i) => ({ id: str(p.id, 40) || 'p' + i, title: str(p.title, 90) || 'Récit', hint: str(p.hint, 400), lat: p.lat, lon: p.lon, m: line && Number.isFinite(p.m) ? p.m : null, min: Math.max(1, Math.min(10, +p.min || 4)), text: str(p.text, 20000), doubts: str(p.doubts, 3000), ok: p.ok === true,
+  const points = d.points.filter(p => place(p) || (line && Number.isFinite(p?.m))).slice(0, 40).map((p, i) => ({ id: str(p.id, 40) || 'p' + i, title: str(p.title, 90) || 'Récit', hint: str(p.hint, 400), start: str(p.start, 160), lat: p.lat, lon: p.lon, m: line && Number.isFinite(p.m) ? p.m : null, min: Math.max(1, Math.min(10, +p.min || 4)), text: str(p.text, 20000), doubts: str(p.doubts, 3000), ok: p.ok === true,
     sources: (Array.isArray(p.sources) ? p.sources : []).filter(s => /^https:\/\//.test(s?.url || '')).slice(0, 10).map(s => ({ title: str(s.title, 120) || s.url, url: s.url })) }));
   if (stops.length < 2) throw new Error('Ce trajet n’a pas de départ et d’arrivée.');
   if (new Set(points.map(p => p.id)).size !== points.length) points.forEach((p, i) => p.id = 'p' + i);
@@ -131,4 +135,30 @@ export async function toCode(trip) {
 export async function fromCode(code) {
   let d; try { d = JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), new DecompressionStream('gzip')))); } catch { throw new Error('Ce lien est incomplet. Demandez qu’on vous le renvoie, ou utilisez le fichier.'); }
   return cleanTrip(d);
+}
+
+/* ---------- Limites des régions et des parcs ---------- */
+// data : limites.json. Rend les entrées dans l'ordre : [{ name, kind, m, from }], au mètre du tracé où la route franchit la limite
+export function borders(line, data, step = 100) {
+  const L = lineLen(line), n = Math.max(1, Math.ceil(L / step)), pts = []; let j = 0;
+  for (let i = 0; i <= n; i++) { const m = L * i / n; while (j < line.length - 2 && line[j + 1][3] < m) j++; const a = line[j], b = line[j + 1], f = Math.min(1, Math.max(0, (m - a[3]) / ((b[3] - a[3]) || 1))); pts.push([(a[0] + (b[0] - a[0]) * f) * 1e4, (a[1] + (b[1] - a[1]) * f) * 1e4, m]); }
+  const box = [0, 1].map(k => [Math.min(...pts.map(p => p[k])), Math.max(...pts.map(p => p[k]))]), all = [], lands = new Map();
+  for (const [name, country, kind, rings] of data.zones) {
+    const near = rings.map(d => { const r = new Int32Array(d.length); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (let i = 0; i < d.length; i += 2) { const x = r[i] = d[i] + (i ? r[i - 2] : 0), y = r[i + 1] = d[i + 1] + (i ? r[i - 1] : 0); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { r, x0, x1, y0, y1 }; })
+      .filter(b => b.x0 <= box[0][1] && b.x1 >= box[0][0] && b.y0 <= box[1][1] && b.y1 >= box[1][0]); if (!near.length) continue;
+    const ins = pts.map(([x, y]) => { let on = false; for (const b of near) { if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue; for (let i = 0, k = b.r.length - 2; i < b.r.length; k = i, i += 2) { const yi = b.r[i + 1], yk = b.r[k + 1]; if ((yi > y) !== (yk > y) && x < (b.r[k] - b.r[i]) * (y - yi) / (yk - yi) + b.r[i]) on = !on; } } return on; });
+    const runs = []; ins.forEach((v, i) => { if (!v) return; const m = pts[i][2], r = runs.at(-1); if (r && m - r.end <= 3000) r.end = m; else runs.push({ name, kind, country, m, end: m }); }); // une route de bord de mer ou de limite sort et rentre sans arrêt
+    const long = runs.filter(r => r.end - r.m >= Math.min(2000, L / 20) || kind === 'pays' && r.end - r.m >= 500); if (!long.length) continue;
+    if (kind === 'parc') all.push(...long); else { const k = country; if (!lands.has(k)) lands.set(k, []); lands.get(k).push(...long); }
+  }
+  const regions = [...lands.values()].flat().sort((a, b) => a.m - b.m), out = []; let was = null, zone = null;
+  for (const r of regions) {
+    if (r.country !== was) { out.push({ name: data.pays[r.country], kind: 'pays', m: r.m, from: was ? data.pays[was] : '' }); }
+    if (r.kind === 'région' && r.name !== zone) out.push({ name: r.name, kind: 'région', m: r.m, from: zone || '' });
+    was = r.country; zone = r.name;
+  }
+  // un parc quitté puis retrouvé un peu plus loin ne s'annonce qu'une fois ; pays et région franchis ensemble ne font qu'une entrée
+  const parks = all.filter((r, i) => !all.slice(0, i).some(q => q.name === r.name && r.m - q.end < 30000)).map(r => ({ name: r.name, kind: 'parc', m: r.m, from: '' }));
+  return [...out.filter((r, i) => !(r.kind === 'pays' && out[i + 1]?.m === r.m)).map(r => ({ ...r, label: r.kind === 'région' && out.some(q => q.kind === 'pays' && q.m === r.m) ? `${r.name} (${out.find(q => q.kind === 'pays' && q.m === r.m).name})` : r.name })), ...parks.map(r => ({ ...r, label: r.name }))]
+    .map(r => ({ ...r, m: Math.round(r.m) })).sort((a, b) => a.m - b.m);
 }
