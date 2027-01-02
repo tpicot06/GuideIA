@@ -52,14 +52,15 @@
     }
    ],
    "doubts": "La réplique de Picasso à son marchand est une anecdote souvent racontée, pas un fait établi.",
-   "ok": false
+   "ok": false,
+   "start": "au pied de la montagne, sur l’autoroute"
   },
   {
    "id": "alpilles",
    "title": "Bienvenue dans les Alpilles",
    "hint": "L’entrée dans la région : paysage, huile d’olive, bergers, mistral.",
-   "lat": 43.7,
-   "lon": 5.09,
+   "lat": 43.6839,
+   "lon": 5.0959,
    "m": null,
    "min": 6,
    "text": "Mesdames et messieurs, nous approchons des Alpilles. Je vous propose de faire connaissance avec elles avant d’y entrer.\n\nD’abord, leur nom. Les Alpilles, ce sont tout simplement les petites Alpes. Et c’est bien trouvé. Elles ont tout d’une grande chaîne de montagnes : des crêtes, des falaises, des aiguilles, des cols. Seulement, tout est en modèle réduit. Le massif mesure entre vingt-cinq et trente kilomètres de long, une dizaine de large, et son sommet, les Opies, ne dépasse pas quatre cent quatre-vingt-seize mètres. Une montagne que l’on traverse en un quart d’heure, mais qui vous dépayse complètement.\n\nCette roche blanche, c’est du calcaire. Il s’est formé au fond de la mer, il y a très longtemps. Puis les mêmes forces qui ont soulevé les Pyrénées et les Alpes l’ont plissé et redressé. Le vent et la pluie ont fait le reste : ils l’ont creusé, troué, sculpté. Selon l’heure, la pierre est blanche, grise, dorée ou presque rose.\n\nDepuis 2007, les Alpilles sont un parc naturel régional. Il rassemble seize communes et environ cinquante mille hectares. Ce n’est pas un parc sous cloche. Des gens y vivent, y cultivent, y élèvent des bêtes. L’idée est justement de faire tenir tout cela ensemble.\n\nDans le ciel, c’est un petit monde à part. On compte ici près de deux cent cinquante espèces d’oiseaux. Les vedettes habitent les falaises. Il y a l’aigle de Bonelli, l’un des rapaces les plus rares de France. Il y a le vautour percnoptère, un petit vautour blanc et noir au visage jaune, qui passe l’hiver en Afrique et revient au printemps. Et la nuit, c’est le grand-duc qui prend la relève, la plus grande de nos chouettes et de nos hiboux.\n\nRedescendons sur terre, et parlons de ce qui se mange. Autour du massif, vous verrez beaucoup d’oliviers. L’olivier, c’est un arbre patient. Il supporte la sécheresse, il supporte la pierre, il supporte presque tout, sauf les très grands froids. En février 1956, un gel terrible a tué des oliviers dans toute la Provence. Beaucoup de paysans ont coupé, d’autres ont arraché. Et certains ont attendu. De la souche, de jeunes pousses sont reparties.\n\nAujourd’hui, l’huile de la vallée des Baux-de-Provence a son appellation d’origine protégée, comme un grand vin. Et elle se goûte comme un grand vin. Dans les moulins, on vous parlera du fruité vert, celui des olives cueillies un peu avant leur pleine maturité, et du fruité noir, plus rond, celui des olives que l’on a laissées mûrir après la récolte. Un conseil : goûtez-la simplement, sur un morceau de pain.\n\nL’autre richesse, ce sont les moutons. On en élève ici depuis au moins deux mille cinq cents ans. Pendant des siècles, quand l’été grillait l’herbe de la plaine, les bergers partaient à pied avec leurs troupeaux vers les alpages. Le voyage durait des jours et des jours. C’est la transhumance. Aujourd’hui, les bêtes montent en camion. Mais chaque année, le lundi de Pentecôte, Saint-Rémy-de-Provence fait revivre ce départ. Des milliers de moutons envahissent les rues de la ville, avec les ânes, les chèvres et les chiens. Ce jour-là, mieux vaut ne pas être pressé.\n\nEt puis, il y a un habitant que vous ne verrez pas, mais que vous entendrez peut-être. C’est le mistral. Il descend la vallée du Rhône et souffle ici environ cent jours par an. Il est froid, il est sec, il rend un peu fou, dit-on. Mais c’est lui qui nettoie le ciel et donne cette lumière si nette que les peintres sont venus chercher. Regardez les haies de cyprès serrés le long des champs. Elles ne sont pas là pour faire joli. Ce sont des murs contre le vent.\n\nLes hommes se sont installés ici il y a bien longtemps. Les Romains ont tiré parti de l’eau du massif. Près de Fontvieille, à Barbegal, ils avaient construit un étonnant ensemble de moulins, alimenté par un aqueduc. L’eau descendait la pente d’une roue à l’autre, et l’on y produisait de la farine en grande quantité. Une véritable usine, il y a presque deux mille ans.\n\nGardez aussi une image en tête. Au pied sud des Alpilles, là où vous voyez aujourd’hui des champs, il y avait autrefois de grands marais. Leur assèchement a pris un nouvel élan dans les années 1830. Ce paysage si paisible, ce sont donc aussi des hommes qui l’ont fabriqué, avec des canaux, des pelles et beaucoup de patience.\n\nVoilà, mesdames et messieurs. De petites montagnes, de grands oiseaux, de l’huile, des moutons et du vent. Je vous laisse regarder le paysage. Je vous retrouve un peu plus loin, pour vous parler de Saint-Rémy, et d’un peintre qui y a passé une année entière.",
@@ -78,7 +79,8 @@
     }
    ],
    "doubts": "Le nombre de jours de mistral et l’ancienneté de l’élevage varient selon les sources. Le gel de février 1956 n’a pas de source jointe.",
-   "ok": false
+   "ok": false,
+   "start": "entrée Parc naturel régional des Alpilles"
   },
   {
    "id": "saint-remy",
@@ -104,7 +106,8 @@
     }
    ],
    "doubts": "Les historiens discutent encore du mal dont souffrait Van Gogh et du détail de ce qu’il s’est coupé, l’oreille entière ou une partie.",
-   "ok": false
+   "ok": false,
+   "start": "une dizaine de kilomètres avant la ville"
   },
   {
    "id": "baux",
@@ -130,7 +133,8 @@
     }
    ],
    "doubts": "La date du démantèlement change selon les sources, 1631 ou 1632. La découverte de la bauxite est parfois datée de 1822. Les sauts forcés dans le vide relèvent de la légende et n’ont pas de source jointe.",
-   "ok": false
+   "ok": false,
+   "start": "à la sortie de Saint-Rémy"
   },
   {
    "id": "fontvieille",
@@ -152,7 +156,8 @@
     }
    ],
    "doubts": "Si votre trajet continue après Fontvieille, retirez la dernière phrase.",
-   "ok": false
+   "ok": false,
+   "start": "après Les Baux"
   }
  ]
 }
